@@ -224,8 +224,11 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
     suspend fun getFromYTDL(originalQuery: String, singleItem: Boolean = false, resultsGenerated: suspend (pagedResults: List<ResultItem>) -> Unit): List<ResultItem> {
         // YTindir: Reddit's share links (reddit.com/r/x/s/abc) answer yt-dlp with "403 Blocked":
         // the post's own link instead
+        // (Instagram's share links, instagram.com/share/abc, aren't known to yt-dlp at all)
         val query = if (originalQuery.contains("http") && SiteImages.isReddit(originalQuery)) {
             withContext(Dispatchers.IO) { SiteImages.resolveRedditShareLink(context, originalQuery.trim()) }
+        } else if (originalQuery.contains("http") && SiteImages.isInstagramPost(originalQuery)) {
+            withContext(Dispatchers.IO) { SiteImages.resolveInstagramShareLink(context, originalQuery.trim()) }
         } else originalQuery
         val searchEngine = sharedPreferences.getString("search_engine", "ytsearch")
 
