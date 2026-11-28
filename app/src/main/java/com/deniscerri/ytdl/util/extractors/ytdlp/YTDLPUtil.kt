@@ -1214,7 +1214,11 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
             request.addOption("--print", "after_move:'%(filepath,_filename)s'")
         } else {
             downDir = File(FileUtil.getCacheDownloadsPath(context), downloadItem.id.toString()).apply {
-                deleteRecursively()
+                // YTindir: a paused or stopped download (its .part / .ytdl files, and streams already
+                // downloaded but not merged yet) is kept, so yt-dlp goes on from where it stopped instead
+                // of starting over; only a folder without an unfinished download is emptied
+                val unfinished = walkTopDown().any { f -> f.isFile && (f.name.endsWith(".part") || f.name.endsWith(".ytdl")) }
+                if (!unfinished) deleteRecursively()
                 mkdirs()
             }
         }

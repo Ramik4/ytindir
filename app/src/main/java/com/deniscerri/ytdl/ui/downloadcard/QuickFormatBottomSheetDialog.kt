@@ -49,8 +49,8 @@ import kotlinx.coroutines.withContext
  * MP3) and the thumbnail. With the link's formats read, the rows are its real formats with their sizes;
  * before that (quick download) they are placeholders yt-dlp resolves when the download starts.
  * A video or audio choice goes to its tab of the card through [FormatViewModel.quickPick] and is
- * marked in the list; Download starts the download with it (or, with "quick_pick_opens_card" on,
- * the choice closes the list and goes back to the card). The thumbnail is queued as a download of its own.
+ * marked in the list, which stays open; Download starts the download with it, All options goes back to
+ * the card. The thumbnail is queued as a download of its own.
  */
 class QuickFormatBottomSheetDialog : BottomSheetDialogFragment() {
 
@@ -147,17 +147,13 @@ class QuickFormatBottomSheetDialog : BottomSheetDialogFragment() {
         val downloadViewModel = ViewModelProvider(requireActivity())[DownloadViewModel::class.java]
         val formatUtil = FormatUtil(requireContext())
 
-        val opensCard = preferences.getBoolean("quick_pick_opens_card", false)
+        // a choice is marked and the list stays open (the "choice opens the card" setting is gone)
         fun pick(pick: QuickPick, row: String) {
             // the tab first, so the download button takes the item of the picked type
             formatViewModel.quickTabSwitch.value = pick.type
             formatViewModel.quickPick.value = pick
-            if (opensCard) {
-                dismiss()
-            } else {
-                markedRow = row
-                render(view, item, loading)
-            }
+            markedRow = row
+            render(view, itemProvider?.invoke() ?: item, loading)
         }
         fun marked(row: String, selectedOnItem: Boolean) = markedRow?.let { it == row } ?: selectedOnItem
 

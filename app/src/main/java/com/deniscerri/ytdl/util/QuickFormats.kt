@@ -189,22 +189,42 @@ object QuickFormats {
             byQuality.keys.any { it != null && it >= 480 } -> REAL_HEIGHTS.filter { it >= 480 }
             else -> REAL_HEIGHTS
         }
-        return heights.mapNotNull { height ->
-            val candidates = byQuality[height].orEmpty()
-            if (candidates.isEmpty()) return@mapNotNull null
-            val codecRank: (Format) -> Int = if (height <= 1080) {
-                { f -> if (f.isH264()) 0 else if (f.isAv1()) 1 else if (f.isVp9()) 2 else 3 }
-            } else {
-                { f -> if (f.isAv1()) 0 else if (f.isVp9()) 1 else if (f.isH264()) 2 else 3 }
-            }
-            candidates.sortedWith(
-                compareBy<Format> { codecRank(it) }
-                    .thenBy { if (it.isHdr()) 1 else 0 }
-                    .thenByDescending { it.fpsValue() }
-                    .thenBy { if (it.filesize > 0) 0 else 1 }
-                    .thenByDescending { it.tbrValue() }
-            ).first()
+        return heights.mapNotNull { height -> bestOfQuality(height, byQuality[height].orEmpty()) }
+    }
+
+    /** the stream a quality stands for: H.264 up to 1080p, AV1 then VP9 above; SDR, highest frame rate */
+    private fun bestOfQuality(height: Int, candidates: List<Format>): Format? {
+        if (candidates.isEmpty()) return null
+        val codecRank: (Format) -> Int = if (height <= 1080) {
+            { f -> if (f.isH264()) 0 else if (f.isAv1()) 1 else if (f.isVp9()) 2 else 3 }
+        } else {
+            { f -> if (f.isAv1()) 0 else if (f.isVp9()) 1 else if (f.isH264()) 2 else 3 }
         }
+        return candidates.sortedWith(
+            compareBy<Format> { codecRank(it) }
+                .thenBy { if (it.isHdr()) 1 else 0 }
+                .thenByDescending { it.fpsValue() }
+                .thenBy { if (it.filesize > 0) 0 else 1 }
+                .thenByDescending { it.tbrValue() }
+        ).first()
+    }
+
+    /**
+     * YouTube's "All formats" list with one video per quality, the same stream as the quick list
+     * (H.264 up to 1080p, AV1 or VP9 above), instead of every codec of every quality. Videos with the
+     * audio in them are left out when the quality has a video-only stream. Audio formats and the
+     * dubbed videos (their own group) stay as they are.
+     */
+    fun oneVideoPerQuality(formats: List<Format>): List<Format> {
+        val originals = originalLanguages(formats)
+        val videos = formats.filter { it.isVideo() && !it.format_id.contains("ytdlnisgeneric") &&
+            (originals == null || !isDubbed(it, originals)) }
+        if (videos.isEmpty()) return formats
+        val keep = videos.groupBy { f -> heightOf(f)?.let { qualityOf(it) } }.mapNotNull { (height, group) ->
+            val videoOnly = group.filter { it.acodec.isBlank() || it.acodec == "none" }
+            bestOfQuality(height ?: 0, videoOnly.ifEmpty { group })
+        }.toSet()
+        return formats.filter { it !in videos || it in keep }
     }
 
     /** the link's best Opus and AAC (M4A) audio streams, in that order where they exist */
