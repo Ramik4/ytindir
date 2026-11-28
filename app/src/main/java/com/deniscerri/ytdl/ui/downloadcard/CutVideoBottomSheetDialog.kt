@@ -196,6 +196,8 @@ class CutVideoBottomSheetDialog(private val _item: DownloadItem? = null, private
         chipGroup = view.findViewById(R.id.cut_list_chip_group)
         forceKeyframes = view.findViewById(R.id.force_keyframes)
         mergeCuts = view.findViewById(R.id.merge_cuts)
+        // YTindir: OK closes the cuts and goes back to the download card (the cuts are already kept)
+        view.findViewById<View>(R.id.cuts_done).setOnClickListener { dismiss() }
 
 
         selectedCuts = if (chipGroup.childCount == 0){

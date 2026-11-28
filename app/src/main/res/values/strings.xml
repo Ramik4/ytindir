@@ -775,4 +775,8 @@
     <string name="name_presets">Ready-made templates</string>
     <string name="name_example">Example: %1$s</string>
     <string name="name_sample_title">Video title</string>
+    <string name="discard_card_title">Close the download card?</string>
+    <string name="discard_card_message">The cuts and crop you set here will be lost.</string>
+    <string name="discard_card_close">Close</string>
+    <string name="discard_card_keep">Keep editing</string>
 </resources>

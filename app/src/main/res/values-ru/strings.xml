@@ -803,4 +803,8 @@
     <string name="name_presets">Готовые шаблоны</string>
     <string name="name_example">Пример: %1$s</string>
     <string name="name_sample_title">Название видео</string>
+    <string name="discard_card_title">Закрыть окно загрузки?</string>
+    <string name="discard_card_message">Заданные здесь фрагменты и кадрирование будут потеряны.</string>
+    <string name="discard_card_close">Закрыть</string>
+    <string name="discard_card_keep">Продолжить</string>
 </resources>

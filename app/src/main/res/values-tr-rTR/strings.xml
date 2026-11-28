@@ -790,4 +790,8 @@
     <string name="name_presets">Hazır şablonlar</string>
     <string name="name_example">Örnek: %1$s</string>
     <string name="name_sample_title">Video başlığı</string>
+    <string name="discard_card_title">İndirme paneli kapatılsın mı?</string>
+    <string name="discard_card_message">Burada ayarladığın kesimler ve kırpma kaybolacak.</string>
+    <string name="discard_card_close">Kapat</string>
+    <string name="discard_card_keep">Düzenlemeye devam et</string>
 </resources>
