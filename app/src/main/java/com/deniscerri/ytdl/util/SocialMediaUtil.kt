@@ -261,19 +261,23 @@ object SocialMediaUtil {
             .putString(LOGIN_UA_PREF, userAgent).apply()
     }
 
-    /** The User-Agent for requests with the saved Instagram cookies: the login's browser. */
+    /**
+     * The User-Agent for requests with the saved Instagram cookies: the login's browser (the phone's
+     * WebView, its Chrome version) as a desktop browser, the way Chrome's "Desktop site" sends it.
+     * Instagram gives a phone browser (a "Mobile" User-Agent) only its H.264 streams up to 720p 30fps;
+     * a desktop one also gets the 1080p+ / 60fps VP9 streams. The Cookies browser opens Instagram with
+     * this same User-Agent, so the login and the downloads are one and the same browser.
+     */
     fun instagramUserAgent(context: android.content.Context): String {
         val saved = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getString(LOGIN_UA_PREF, null)
-        if (!saved.isNullOrBlank()) return saved
-        // a login from before this was remembered: the WebView's own User-Agent, made here from the
-        // phone and WebView versions (WebSettings.getDefaultUserAgent would start the WebView, which
-        // can put the app's resources back on the system's light/dark mode)
-        val chrome = runCatching {
-            if (android.os.Build.VERSION.SDK_INT >= 26) android.webkit.WebView.getCurrentWebViewPackage()?.versionName else null
-        }.getOrNull()?.takeIf { it.firstOrNull()?.isDigit() == true } ?: return ANDROID_CHROME_UA
-        val b = android.os.Build.VERSION.RELEASE
-        return "Mozilla/5.0 (Linux; Android $b; ${android.os.Build.MODEL} Build/${android.os.Build.ID}; wv) " +
-            "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/$chrome Mobile Safari/537.36"
+        // (WebSettings.getDefaultUserAgent would start the WebView, which can put the app's
+        // resources back on the system's light/dark mode: the WebView package's version instead)
+        val chrome = saved?.let { Regex("Chrome/(\\d+)").find(it)?.groupValues?.get(1) }
+            ?: runCatching {
+                if (android.os.Build.VERSION.SDK_INT >= 26) android.webkit.WebView.getCurrentWebViewPackage()?.versionName else null
+            }.getOrNull()?.substringBefore('.')?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+            ?: "141"
+        return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chrome.0.0.0 Safari/537.36"
     }
 
     private const val ANDROID_CHROME_UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36"

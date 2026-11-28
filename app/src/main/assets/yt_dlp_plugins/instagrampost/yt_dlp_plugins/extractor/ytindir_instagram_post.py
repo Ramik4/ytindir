@@ -7,8 +7,8 @@ With an account yt-dlp reads a post only from the media info API, which:
   website's logged-out version of the same post has 1080p and more, 60fps, in H.264
 - is often answered "HTTP Error 401: Unauthorized" while the account is still logged in
 - makes every download a request with the account, which Instagram counts towards logging it out
-So a post is read the way it is without cookies (no Instagram cookies, yt-dlp's own browser), and
-only when that doesn't work (a private account's post, an age-restricted one...) with the account:
+So a post is read the way it is without cookies (no Instagram cookies, yt-dlp's own browser) where
+yt-dlp can (with browser impersonation), and only when that doesn't work (a private account's post, an age-restricted one...) with the account:
 the website's media info API, then the app's.
 """
 
@@ -70,7 +70,9 @@ class YTindirInstagramIE(InstagramIE, plugin_name='ytindir'):
             return super()._real_extract(url)
 
         # (with app_id=ios the app's own answer is what's wanted: YTindir's app audio)
-        if self._is_web_app:
+        # yt-dlp reads a post logged out only with browser impersonation (curl_cffi), which the
+        # phone's yt-dlp doesn't have: without it the visitor's try only costs requests and time
+        if self._is_web_app and self._can_impersonate:
             try:
                 return self._as_visitor(url)
             except ExtractorError as e:

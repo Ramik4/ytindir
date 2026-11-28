@@ -439,7 +439,7 @@ class DownloadWorker(
                                 // YTindir: Instagram audio downloads (mp3) made from the app's higher quality audio
                                 if (downloadItem.type == DownloadType.audio &&
                                     downloadItem.downloadSections.isBlank() &&
-                                    sharedPreferences.getBoolean("instagram_app_api", false) &&
+                                    sharedPreferences.getBoolean("instagram_app_api", true) &&
                                     ytdlpUtil.canUseInstagramAppAudio(downloadItem.url)) {
                                     val mediaFiles = if (writeDirectly) {
                                         finalPaths.map { p -> File(p) }

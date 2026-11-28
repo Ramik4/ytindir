@@ -197,6 +197,11 @@ open class WebViewActivity : BaseActivity() {
             }
         }
 
+        // YTindir: Instagram is opened as the same (desktop) browser the downloads use it as, see
+        // SocialMediaUtil.instagramUserAgent
+        if (url.contains("instagram.com")) {
+            webView?.settings?.userAgentString = com.deniscerri.ytdl.util.SocialMediaUtil.instagramUserAgent(this)
+        }
         webView?.loadUrl(url)
     }
 

@@ -144,7 +144,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
     fun canUseInstagramAppAudio(url: String): Boolean {
         if (SocialMediaUtil.siteOf(url) != SocialMediaUtil.Site.INSTAGRAM) return false
         if (!useCookiesFor(url)) return false
-        if (!sharedPreferences.getBoolean("instagram_app_api", false)) return false
+        if (!sharedPreferences.getBoolean("instagram_app_api", true)) return false
         var session = false
         FileUtil.getCookieFile(context) { session = SocialMediaUtil.hasInstagramSession(File(it)) }
         return session
@@ -1905,9 +1905,10 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                 if (hasGenericResulutionFormat.isNotBlank()) formatSorting.add("fps")
 
                 // YTindir: Instagram, X, TikTok, Facebook and VK get their best quality (yt-dlp's own order
-                // already puts Instagram's dash first), not the resolution cap or codec
+                // already puts Instagram's dash first), not the resolution cap or codec; with a format
+                // picked on the card too, so its fallbacks don't fall to H.264 (720p on Instagram)
                 val socialSite = SocialMediaUtil.siteOf(downloadItem.url)
-                if (socialSite != null && usingGenericFormat) {
+                if (socialSite != null) {
                     formatSorting.removeAll { it.startsWith("res:") || it.startsWith("vcodec:") || it.startsWith("vext:") || it == "fps" }
                 }
 
