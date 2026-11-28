@@ -392,6 +392,8 @@
     <string name="enable_alarm_permission">Вам необходимо включить разрешение SCHEDULE_EXACT_ALARM в настройках приложения.</string>
     <string name="process_downloads_background">Загрузка всё ещё продолжается. Продолжить обработку в фоновом режиме и начать загрузку?</string>
     <string name="navigation_bar">Панель навигации</string>
+    <string name="nav_minimal">Минималистичная панель навигации</string>
+    <string name="nav_minimal_summary">Только значки, на более компактной панели</string>
     <string name="label_visibility">Видимость метки</string>
     <string name="always">Всегда</string>
     <string name="sync_with_source">Синхронизировать с источником</string>

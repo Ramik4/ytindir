@@ -5,5 +5,8 @@
     <color name="ytindr_nav_indicator">#1AFFFFFF</color>
     <color name="ytindr_nav_glass">#801B1B1B</color>
     <color name="ytindr_nav_glass_stroke">#33FFFFFF</color>
+    <color name="ytindr_nav_sheen">#1AFFFFFF</color>
+    <color name="ytindr_nav_edge_top">#4DFFFFFF</color>
+    <color name="ytindr_nav_edge_bottom">#0FFFFFFF</color>
     <color name="ytindr_backdrop_scrim">#8C000000</color>
 </resources>

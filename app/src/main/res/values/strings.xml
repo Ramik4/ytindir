@@ -420,6 +420,8 @@
     <string name="enable_alarm_permission">You need to enable the SCHEDULE_EXACT_ALARM permission in the app settings.</string>
     <string name="process_downloads_background">"Downloads are still loading. Continue processing them in the background and start downloading? "</string>
     <string name="navigation_bar">Navigation bar</string>
+    <string name="nav_minimal">Minimal navigation bar</string>
+    <string name="nav_minimal_summary">Icons only, in a smaller bar</string>
     <string name="label_visibility">Label visibility</string>
     <string name="always">Always</string>
     <string name="sync_with_source">Sync with source</string>

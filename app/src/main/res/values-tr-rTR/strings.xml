@@ -408,6 +408,8 @@
     <string name="enable_alarm_permission">Uygulama ayarlarında SCHEDULE_EXACT_ALARM iznini etkinleştirmeniz gerekir.</string>
     <string name="process_downloads_background">"İndirmeler hala devam ediyor. Bunları arka planda işlemeye devam edip indirmeye başlamak ister misiniz? "</string>
     <string name="navigation_bar">Gezinti çubuğu</string>
+    <string name="nav_minimal">Minimal gezinme çubuğu</string>
+    <string name="nav_minimal_summary">Yalnızca simgeler, daha küçük bir çubukta</string>
     <string name="label_visibility">Etiket görünürlüğü</string>
     <string name="always">Her zaman</string>
     <string name="queue">Kuyruk</string>
