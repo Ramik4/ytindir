@@ -844,12 +844,17 @@ class DownloadWorker(
                         }
                     }
 
-                    if (hasDownloadDelay) {
-                        downloadLock.withLock {
+                    try {
+                        if (hasDownloadDelay) {
+                            downloadLock.withLock {
+                                processDownloadBlock()
+                            }
+                        } else {
                             processDownloadBlock()
                         }
-                    } else {
-                        processDownloadBlock()
+                    } finally {
+                        // finished, failed, cancelled or paused: the card's saved progress goes
+                        WorkerEventBus.clear(downloadItem.id)
                     }
                 }
 
