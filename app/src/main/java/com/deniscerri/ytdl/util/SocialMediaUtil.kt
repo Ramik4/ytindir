@@ -209,7 +209,7 @@ object SocialMediaUtil {
      * Instagram says it needs a login, null when that couldn't be found out (no network, etc.).
      * Only a definite "logged out" lets posts skip the cookies, so one failed post never does.
      */
-    fun checkInstagramSession(cookieFile: java.io.File): Boolean? = runCatching {
+    fun checkInstagramSession(cookieFile: java.io.File, userAgent: String = ANDROID_CHROME_UA): Boolean? = runCatching {
         val cookies = cookieFile.useLines { lines ->
             lines.map { it.split('\t') }
                 .filter { p -> p.size >= 7 && p[0].contains("instagram.com") && p[5].isNotBlank() }
@@ -233,26 +233,51 @@ object SocialMediaUtil {
                 }
             }
         }.getOrNull()
-        // the website's own account API, as a browser with these cookies, then the app's
+        // the website's own account API, as the browser the login was made in (not also as the
+        // iPhone app: a website login used by the app is what gets accounts logged out)
         ask(Request.Builder()
             .url("https://www.instagram.com/api/v1/accounts/edit/web_form_data/")
-            .header("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36")
+            .header("User-Agent", userAgent)
             .header("X-IG-App-ID", "936619743392459")
             .header("X-Requested-With", "XMLHttpRequest")
             .header("Accept", "*/*")
             .header("Referer", "https://www.instagram.com/")
             .header("Cookie", cookieHeader)
             .build())
-            ?: ask(Request.Builder()
-                .url("https://i.instagram.com/api/v1/accounts/current_user/?edit=true")
-                .header("User-Agent", INSTAGRAM_IOS_USER_AGENT)
-                .header("X-IG-App-ID", "124024574287414")
-                .header("Accept", "*/*")
-                .header("Cookie", cookieHeader)
-                .build())
     }.getOrNull()
 
-    private const val INSTAGRAM_IOS_USER_AGENT = "Instagram 361.0.0.35.82 (iPhone14,5; iOS 17_6; en_US; en; scale=3.00; 1170x2532; 674117118)"
+    /*
+     * YTindir: Instagram logs an account out when its session shows up as several different
+     * browsers at once: logged in on the phone's WebView, then used by yt-dlp as desktop Chrome, by
+     * gallery-dl as Firefox and by the app API as the iPhone app. Every request with the saved
+     * Instagram cookies now goes as the same browser the login was made in.
+     */
+    private const val LOGIN_UA_PREF = "instagram_login_user_agent"
+
+    /** Remembers the browser (User-Agent) the Instagram login of the cookies was made in. */
+    fun saveInstagramLoginUserAgent(context: android.content.Context, userAgent: String?) {
+        if (userAgent.isNullOrBlank()) return
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).edit()
+            .putString(LOGIN_UA_PREF, userAgent).apply()
+    }
+
+    /** The User-Agent for requests with the saved Instagram cookies: the login's browser. */
+    fun instagramUserAgent(context: android.content.Context): String {
+        val saved = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getString(LOGIN_UA_PREF, null)
+        if (!saved.isNullOrBlank()) return saved
+        // a login from before this was remembered: the WebView's own User-Agent, made here from the
+        // phone and WebView versions (WebSettings.getDefaultUserAgent would start the WebView, which
+        // can put the app's resources back on the system's light/dark mode)
+        val chrome = runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 26) android.webkit.WebView.getCurrentWebViewPackage()?.versionName else null
+        }.getOrNull()?.takeIf { it.firstOrNull()?.isDigit() == true } ?: return ANDROID_CHROME_UA
+        val b = android.os.Build.VERSION.RELEASE
+        return "Mozilla/5.0 (Linux; Android $b; ${android.os.Build.MODEL} Build/${android.os.Build.ID}; wv) " +
+            "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/$chrome Mobile Safari/537.36"
+    }
+
+    private const val ANDROID_CHROME_UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36"
+
 
     fun setInstagramSessionStale(prefs: android.content.SharedPreferences, cookieFile: java.io.File, stale: Boolean) {
         val sessionId = instagramSessionId(cookieFile)

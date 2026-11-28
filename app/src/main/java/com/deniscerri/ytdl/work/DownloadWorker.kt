@@ -439,7 +439,7 @@ class DownloadWorker(
                                 // YTindir: Instagram audio downloads (mp3) made from the app's higher quality audio
                                 if (downloadItem.type == DownloadType.audio &&
                                     downloadItem.downloadSections.isBlank() &&
-                                    sharedPreferences.getBoolean("instagram_app_api", true) &&
+                                    sharedPreferences.getBoolean("instagram_app_api", false) &&
                                     ytdlpUtil.canUseInstagramAppAudio(downloadItem.url)) {
                                     val mediaFiles = if (writeDirectly) {
                                         finalPaths.map { p -> File(p) }
@@ -744,7 +744,7 @@ class DownloadWorker(
                                 SocialMediaUtil.hasInstagramSession(cookieFile) &&
                                 !instagramCookieRetried.contains(downloadItem.id) &&
                                 // still logged in: the failure is something else, the cookies stay
-                                withContext(Dispatchers.IO) { SocialMediaUtil.checkInstagramSession(cookieFile) }
+                                withContext(Dispatchers.IO) { SocialMediaUtil.checkInstagramSession(cookieFile, SocialMediaUtil.instagramUserAgent(context)) }
                                     .also { if (it == null) instagramCookieRetryOnce.add(downloadItem.id) } != true &&
                                 instagramCookieRetried.add(downloadItem.id)) {
                                 SocialMediaUtil.setInstagramSessionStale(sharedPreferences, cookieFile, true)

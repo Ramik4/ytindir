@@ -99,7 +99,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
             val header = sharedPreferences.getString("useragent_header", "")
             if (useHeader && !header.isNullOrBlank()){
                 addOption("--add-header","User-Agent:${header}")
-            }
+            } else instagramLoginUserAgent(url)?.let { addOption("--user-agent", it) }
         }
 
         val proxy = sharedPreferences.getString("proxy", "")
@@ -144,7 +144,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
     fun canUseInstagramAppAudio(url: String): Boolean {
         if (SocialMediaUtil.siteOf(url) != SocialMediaUtil.Site.INSTAGRAM) return false
         if (!useCookiesFor(url)) return false
-        if (!sharedPreferences.getBoolean("instagram_app_api", true)) return false
+        if (!sharedPreferences.getBoolean("instagram_app_api", false)) return false
         var session = false
         FileUtil.getCookieFile(context) { session = SocialMediaUtil.hasInstagramSession(File(it)) }
         return session
@@ -177,6 +177,17 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
     }
 
     /**
+     * YTindir: for an Instagram link with an Instagram login in the cookies, the browser the login
+     * was made in (see SocialMediaUtil.instagramUserAgent); null otherwise, yt-dlp's own then.
+     */
+    private fun instagramLoginUserAgent(url: String?): String? {
+        if (SocialMediaUtil.siteOf(url) != SocialMediaUtil.Site.INSTAGRAM) return null
+        var session = false
+        FileUtil.getCookieFile(context) { session = SocialMediaUtil.hasInstagramSession(File(it)) }
+        return if (session) SocialMediaUtil.instagramUserAgent(context) else null
+    }
+
+    /**
      * YTindir: whether yt-dlp gets the cookies for [url]: not for Instagram posts while the saved
      * Instagram session is known to be logged out (see SocialMediaUtil.isInstagramSessionStale).
      */
@@ -200,7 +211,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         val file = cookieFile ?: return null
         if (!SocialMediaUtil.hasInstagramSession(file)) return null
         // still logged in: the failure is something else, the cookies stay
-        val session = withContext(Dispatchers.IO) { SocialMediaUtil.checkInstagramSession(file) }
+        val session = withContext(Dispatchers.IO) { SocialMediaUtil.checkInstagramSession(file, SocialMediaUtil.instagramUserAgent(context)) }
         if (session == true) return null
         SocialMediaUtil.setInstagramSessionStale(sharedPreferences, file, true)
         val result = runCatching { attempt() }
@@ -1248,6 +1259,9 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         if (useCookiesFor(downloadItem.url)){
             FileUtil.getCookieFile(context){
                 request.addOption("--cookies", it)
+            }
+            if (!(sharedPreferences.getBoolean("use_header", false) && !sharedPreferences.getString("useragent_header", "").isNullOrBlank())) {
+                instagramLoginUserAgent(downloadItem.url)?.let { request.addOption("--user-agent", it) }
             }
         }
 

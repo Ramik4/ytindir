@@ -774,7 +774,7 @@
     <string name="social_h264">Конвертировать видео из соцсетей в H.264</string>
     <string name="social_h264_summary">Instagram, X, TikTok, Facebook и VK: по-прежнему скачивается лучшее качество, а видео в VP9, AV1 или HEVC перед сохранением конвертируется в H.264 аппаратным кодировщиком телефона с качеством, близким к оригиналу</string>
     <string name="instagram_app_api">Качество как в приложении Instagram</string>
-    <string name="instagram_app_api_summary">Если в cookies есть аккаунт Instagram, видео и mp3 получают более качественный звук, как в приложении Instagram; видео остаётся таким же, как на сайте</string>
+    <string name="instagram_app_api_summary">Если в cookies есть аккаунт Instagram, видео и mp3 получают более качественный звук, как в приложении Instagram; видео остаётся таким же, как на сайте. Использует вход с сайта в API приложения Instagram, из-за чего аккаунт может чаще разлогиниваться.</string>
     <string name="original_source_quality">Оригинал (источник)</string>
     <string name="use_current_position">Использовать текущую позицию</string>
     <string name="invalid_time">Неверное время</string>

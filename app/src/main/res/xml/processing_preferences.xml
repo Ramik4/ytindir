@@ -317,7 +317,7 @@
 
         <SwitchPreferenceCompat
             android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="true"
+            app:defaultValue="false"
             app:icon="@drawable/ic_music"
             app:key="instagram_app_api"
             android:summary="@string/instagram_app_api_summary"

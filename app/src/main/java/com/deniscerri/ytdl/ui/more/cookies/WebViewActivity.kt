@@ -41,6 +41,8 @@ open class WebViewActivity : BaseActivity() {
     private lateinit var url: String
     private lateinit var description: String
     private lateinit var cookies: String
+    // YTindir: the browser the pages (and so the logins) are opened as
+    @Volatile private var userAgent: String? = null
     private lateinit var webViewClient: WebViewClient
     private lateinit var preferences: SharedPreferences
 
@@ -166,6 +168,7 @@ open class WebViewActivity : BaseActivity() {
                         com.deniscerri.ytdl.util.FloatingNavUtil.restoreNightMode(this@WebViewActivity)
                         webView = view
                         super.onPageFinished(view, url)
+                        runCatching { userAgent = view?.settings?.userAgentString }
                         runCatching {
                             toolbar.title = view?.title ?: ""
                             cookies = cookieManager.getCookie(view?.url)
@@ -198,6 +201,10 @@ open class WebViewActivity : BaseActivity() {
     }
 
     private suspend fun generateCookies() = withContext(Dispatchers.IO) {
+        // YTindir: Instagram is used later as this same browser, so the login isn't thrown out
+        if (url.contains("instagram.com")) {
+            com.deniscerri.ytdl.util.SocialMediaUtil.saveInstagramLoginUserAgent(this@WebViewActivity, userAgent)
+        }
         cookiesViewModel.getCookiesFromDB(url).getOrNull()?.let {
             runCatching {
                 cookiesViewModel.insert(

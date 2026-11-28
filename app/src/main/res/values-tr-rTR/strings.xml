@@ -181,7 +181,7 @@
     <string name="social_h264_summary">Instagram, X, TikTok, Facebook ve VK: yine en iyi kalite indirilir; VP9, AV1 ya da HEVC video kaydedilmeden önce telefonun donanım kodlayıcısıyla orijinale yakın kalitede H.264\'e dönüştürülür</string>
     <string name="converting_to_h264">H.264\'e dönüştürülüyor · %%%1$d</string>
     <string name="instagram_app_api">Instagram uygulama kalitesi</string>
-    <string name="instagram_app_api_summary">Çerezlerde bir Instagram hesabı varsa video ve mp3 indirmeleri Instagram uygulamasının çaldığı daha kaliteli sesi alır; video web sitesindeki gibi kalır</string>
+    <string name="instagram_app_api_summary">Çerezlerde bir Instagram hesabı varsa video ve mp3 indirmeleri Instagram uygulamasının çaldığı daha kaliteli sesi alır; video web sitesindeki gibi kalır. Web sitesi girişini Instagram uygulamasının API\'siyle kullanır; bu, hesabın daha sık çıkış yapmasına yol açabilir.</string>
     <string name="original_source_quality">Orijinal (kaynak)</string>
     <string name="use_current_position">Şu anki konumu kullan</string>
     <string name="invalid_time">Geçersiz süre</string>
