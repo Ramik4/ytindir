@@ -1,17 +1,21 @@
 """
-YTindir: Instagram posts and reels that Instagram refuses to a logged-in account.
+YTindir: Instagram posts and reels, read as a logged-out visitor first even with an Instagram
+account in the cookies.
 
-With an Instagram account in the cookies yt-dlp reads a post only from the website's media info API.
-Instagram often answers it "HTTP Error 401: Unauthorized" while the account is still logged in
-(too many requests, a check it wants done in the app...), and yt-dlp then stops, although the same
-post opens for a logged-out visitor. Here such a post is read as a logged-out visitor (the
-website's version, as yt-dlp does when the login is gone), and when that doesn't work either
-(a private account's post) from the app's media info API with the account.
+With an account yt-dlp reads a post only from the media info API, which:
+- gives H.264 video only up to 720p 30fps (the higher qualities are VP9/AV1 there), while the
+  website's logged-out version of the same post has 1080p and more, 60fps, in H.264
+- is often answered "HTTP Error 401: Unauthorized" while the account is still logged in
+- makes every download a request with the account, which Instagram counts towards logging it out
+So a post is read the way it is without cookies (no Instagram cookies, yt-dlp's own browser), and
+only when that doesn't work (a private account's post, an age-restricted one...) with the account:
+the website's media info API, then the app's.
 """
 
 from yt_dlp.extractor.instagram import InstagramIE, _id_to_pk
 from yt_dlp.networking.exceptions import HTTPError
 from yt_dlp.utils import ExtractorError, traverse_obj
+from yt_dlp.utils.networking import random_user_agent
 
 
 class YTindirInstagramIE(InstagramIE, plugin_name='ytindir'):
@@ -21,29 +25,38 @@ class YTindirInstagramIE(InstagramIE, plugin_name='ytindir'):
         'Instagram 361.0.0.35.82 (iPhone14,5; iOS 17_6; en_US; en; '
         'scale=3.00; 1170x2532; 674117118)')
 
-    @staticmethod
-    def _refused(e):
-        return isinstance(e.cause, HTTPError) and e.cause.status in (401, 403)
+    def _instagram_cookies(self):
+        return [c for c in self.cookiejar if 'instagram.com' in (c.domain or '')]
 
-    def _session_cookies(self):
-        return [c for c in self.cookiejar
-                if c.name == self._AUTH_COOKIE_NAME and 'instagram.com' in (c.domain or '')]
-
-    def _set_logged_out(self, saved):
+    def _as_visitor(self, url):
+        """The post as without cookies: none of Instagram's cookies, yt-dlp's own User-Agent."""
+        saved = self._instagram_cookies()
         for c in saved:
             try:
                 self.cookiejar.clear(domain=c.domain, path=c.path, name=c.name)
             except KeyError:
                 pass
+        headers = self._downloader.params.setdefault('http_headers', {})
+        login_ua = headers.get('User-Agent')
+        headers['User-Agent'] = random_user_agent()
+        try:
+            self._real_initialize()
+            return super()._real_extract(url)
+        finally:
+            headers['User-Agent'] = login_ua
+            # cookies Instagram gave the visitor go, the account's come back
+            for c in self._instagram_cookies():
+                try:
+                    self.cookiejar.clear(domain=c.domain, path=c.path, name=c.name)
+                except KeyError:
+                    pass
+            for c in saved:
+                self.cookiejar.set_cookie(c)
 
-    def _restore_login(self, saved):
-        for c in saved:
-            self.cookiejar.set_cookie(c)
+    def _app_media_info(self, video_id):
         # cookies saved by a browser can belong to www.instagram.com only: the app API needs them too
         for name, morsel in self._get_cookies('https://www.instagram.com/').items():
             self._set_cookie('.instagram.com', name, morsel.value)
-
-    def _app_media_info(self, video_id):
         return traverse_obj(self._download_json(
             f'{self._APP_API}/media/{_id_to_pk(video_id)}/info/', video_id,
             'Downloading video info (app)', headers={
@@ -55,34 +68,28 @@ class YTindirInstagramIE(InstagramIE, plugin_name='ytindir'):
     def _real_extract(self, url):
         if not self._is_logged_in:
             return super()._real_extract(url)
+
+        # (with app_id=ios the app's own answer is what's wanted: YTindir's app audio)
+        if self._is_web_app:
+            try:
+                return self._as_visitor(url)
+            except ExtractorError as e:
+                self.report_warning(f'Not available to a logged-out visitor ({e.msg}), using the account in the cookies')
+
         try:
+            # yt-dlp's own way with the account (the website's media info API)
             return super()._real_extract(url)
         except ExtractorError as e:
-            if not self._refused(e):
+            if not (isinstance(e.cause, HTTPError) and e.cause.status in (401, 403)):
                 raise
             refusal = e
 
-        video_id = self._match_valid_url(url).group('id')
-        self.report_warning(
-            f'Instagram refused the post to the account in the cookies ({refusal.cause.status}), '
-            'trying it as a logged-out visitor')
-        saved = self._session_cookies()
-        self._set_logged_out(saved)
-        try:
-            self._real_initialize()
-            return super()._real_extract(url)
-        except ExtractorError as e:
-            visitor_error = e
-        finally:
-            self._restore_login(saved)
-
-        # a private account's post: the app's API with the account
+        # the website's API refused the account: the app's API with it
         if self._is_web_app:
             try:
-                item = self._app_media_info(video_id)
+                item = self._app_media_info(self._match_valid_url(url).group('id'))
                 if item:
                     return self._extract_product(item)
             except ExtractorError as e:
                 self.report_warning(f'The app\'s API failed too: {e.msg}')
-        self.report_warning(f'Not as a logged-out visitor either: {visitor_error.msg}')
         raise refusal
