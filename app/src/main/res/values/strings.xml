@@ -185,7 +185,7 @@
     <string name="social_h264_summary">Instagram, X, TikTok, Facebook and VK: the best quality is still downloaded, and a VP9, AV1 or HEVC video is converted to H.264 on the device before it\'s saved, with the phone\'s hardware encoder at a quality close to the original</string>
     <string name="converting_to_h264">Converting to H.264 · %1$d%%</string>
     <string name="instagram_app_api">Instagram app quality</string>
-    <string name="instagram_app_api_summary">With an Instagram account in the cookies, video and mp3 downloads get the higher quality audio the Instagram app plays; the video stays the website\'s</string>
+    <string name="instagram_app_api_summary">With an Instagram account in the cookies, video and mp3 downloads get the higher quality audio the Instagram app plays; the video stays the website\'s. Uses Instagram\'s app API with the website login, which can get the account logged out more often.</string>
     <string name="original_source_quality">Original (source)</string>
     <string name="use_current_position">Use current position</string>
     <string name="invalid_time">Invalid time</string>
@@ -420,6 +420,8 @@
     <string name="enable_alarm_permission">You need to enable the SCHEDULE_EXACT_ALARM permission in the app settings.</string>
     <string name="process_downloads_background">"Downloads are still loading. Continue processing them in the background and start downloading? "</string>
     <string name="navigation_bar">Navigation bar</string>
+    <string name="nav_minimal">Minimal navigation bar</string>
+    <string name="nav_minimal_summary">Icons only, in a smaller bar</string>
     <string name="label_visibility">Label visibility</string>
     <string name="always">Always</string>
     <string name="sync_with_source">Sync with source</string>
@@ -773,4 +775,8 @@
     <string name="name_presets">Ready-made templates</string>
     <string name="name_example">Example: %1$s</string>
     <string name="name_sample_title">Video title</string>
+    <string name="discard_card_title">Close the download card?</string>
+    <string name="discard_card_message">The cuts and crop you set here will be lost.</string>
+    <string name="discard_card_close">Close</string>
+    <string name="discard_card_keep">Keep editing</string>
 </resources>

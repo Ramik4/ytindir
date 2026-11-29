@@ -392,6 +392,8 @@
     <string name="enable_alarm_permission">Вам необходимо включить разрешение SCHEDULE_EXACT_ALARM в настройках приложения.</string>
     <string name="process_downloads_background">Загрузка всё ещё продолжается. Продолжить обработку в фоновом режиме и начать загрузку?</string>
     <string name="navigation_bar">Панель навигации</string>
+    <string name="nav_minimal">Минималистичная панель навигации</string>
+    <string name="nav_minimal_summary">Только значки, на более компактной панели</string>
     <string name="label_visibility">Видимость метки</string>
     <string name="always">Всегда</string>
     <string name="sync_with_source">Синхронизировать с источником</string>
@@ -772,7 +774,7 @@
     <string name="social_h264">Конвертировать видео из соцсетей в H.264</string>
     <string name="social_h264_summary">Instagram, X, TikTok, Facebook и VK: по-прежнему скачивается лучшее качество, а видео в VP9, AV1 или HEVC перед сохранением конвертируется в H.264 аппаратным кодировщиком телефона с качеством, близким к оригиналу</string>
     <string name="instagram_app_api">Качество как в приложении Instagram</string>
-    <string name="instagram_app_api_summary">Если в cookies есть аккаунт Instagram, видео и mp3 получают более качественный звук, как в приложении Instagram; видео остаётся таким же, как на сайте</string>
+    <string name="instagram_app_api_summary">Если в cookies есть аккаунт Instagram, видео и mp3 получают более качественный звук, как в приложении Instagram; видео остаётся таким же, как на сайте. Использует вход с сайта в API приложения Instagram, из-за чего аккаунт может чаще разлогиниваться.</string>
     <string name="original_source_quality">Оригинал (источник)</string>
     <string name="use_current_position">Использовать текущую позицию</string>
     <string name="invalid_time">Неверное время</string>
@@ -801,4 +803,8 @@
     <string name="name_presets">Готовые шаблоны</string>
     <string name="name_example">Пример: %1$s</string>
     <string name="name_sample_title">Название видео</string>
+    <string name="discard_card_title">Закрыть окно загрузки?</string>
+    <string name="discard_card_message">Заданные здесь фрагменты и кадрирование будут потеряны.</string>
+    <string name="discard_card_close">Закрыть</string>
+    <string name="discard_card_keep">Продолжить</string>
 </resources>

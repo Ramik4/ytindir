@@ -93,7 +93,8 @@ class DownloadRepository(private val downloadDao: DownloadDao) {
     }
 
     private fun deleteCache(items: List<DownloadItem>) {
-        val cacheDir = FileUtil.getCachePath(App.instance)
+        // YTindir: the download's folder is in the downloads cache (kept while paused, see YTDLPUtil)
+        val cacheDir = FileUtil.getCacheDownloadsPath(App.instance)
         items.forEach {
            runCatching { File(cacheDir, it.id.toString()).deleteRecursively() }
         }

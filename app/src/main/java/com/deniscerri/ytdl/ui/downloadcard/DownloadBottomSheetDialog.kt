@@ -49,6 +49,7 @@ import com.deniscerri.ytdl.util.UiUtil
 import com.deniscerri.ytdl.util.Extensions.isYoutubeURL
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.deniscerri.ytdl.util.FloatingNavUtil
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
@@ -132,6 +133,45 @@ class DownloadBottomSheetDialog : BottomSheetDialogFragment() {
         downloadCardViewModel.setResultItem(result)
         downloadCardViewModel.setDownloadItem(downloadItem)
         arguments?.putSerializable("type", downloadItem.type)
+    }
+
+    /**
+     * YTindir: a swipe down, a tap outside or Back (all of them cancel()) doesn't throw away cuts or a
+     * crop set in the card: it asks first. Downloading (dismiss()) closes it as before.
+     */
+    private inner class GuardedDialog : BottomSheetDialog(requireContext(), theme) {
+        private var asking = false
+        override fun cancel() {
+            if (!hasUnsavedChanges()) {
+                super.cancel()
+                return
+            }
+            // a swipe hid the card: back up while the question is asked
+            behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            if (asking) return
+            asking = true
+            MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.discard_card_title)
+                .setMessage(R.string.discard_card_message)
+                .setPositiveButton(R.string.discard_card_close) { _, _ -> closeAnyway() }
+                .setNegativeButton(R.string.discard_card_keep, null)
+                .setOnDismissListener { asking = false }
+                .show()
+        }
+        fun closeAnyway() = super.cancel()
+    }
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog = GuardedDialog()
+
+    /** cuts or a crop set on the audio or video tab */
+    private fun hasUnsavedChanges(): Boolean {
+        if (!this::fragmentAdapter.isInitialized) return false
+        return (0..1).any { position ->
+            runCatching {
+                val item = fragmentAdapter.getDownloadItem(position)
+                item.downloadSections.isNotBlank() || item.videoPreferences.cropValues.isNotBlank()
+            }.getOrDefault(false)
+        }
     }
 
     @SuppressLint("RestrictedApi", "InflateParams")

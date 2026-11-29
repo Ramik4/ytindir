@@ -45,10 +45,13 @@ object SiteImages {
     }
 
     private val instagramRegex = Regex("""instagram\.com/(?:[\w.]+/)?(?:p|reel|reels|tv)/([\w-]+)""", RegexOption.IGNORE_CASE)
+    // a link from the app's Share button: instagram.com/share/BAV1GeddFq (or /share/reel/…), which
+    // only Instagram knows the post of
+    private val instagramShareRegex = Regex("""instagram\.com/share/(?:(?:p|reel|reels|tv)/)?[\w-]+""", RegexOption.IGNORE_CASE)
     private val redditRegex = Regex("""(?:^|[/.])(?:reddit\.com|redd\.it)(?:/|$)""", RegexOption.IGNORE_CASE)
     private val redditShareRegex = Regex("""reddit\.com/(?:r|u|user)/[\w-]+/s/\w+""", RegexOption.IGNORE_CASE)
 
-    fun isInstagramPost(url: String) = instagramRegex.containsMatchIn(url)
+    fun isInstagramPost(url: String) = instagramRegex.containsMatchIn(url) || instagramShareRegex.containsMatchIn(url)
     fun isReddit(url: String) = redditRegex.containsMatchIn(url)
 
     private class Media(val url: String, val ext: String, val fallback: String? = null)
@@ -57,7 +60,7 @@ object SiteImages {
 
     /** Downloads the photos (and with [includeVideos] the videos) of an Instagram post into [dir]. */
     fun instagram(context: Context, url: String, dir: File, includeVideos: Boolean, log: (String) -> Unit): Int {
-        val code = instagramRegex.find(url)?.groupValues?.get(1)
+        val code = instagramRegex.find(resolveInstagramShareLink(context, url, log))?.groupValues?.get(1)
             ?: throw ExecuteException("Not an Instagram post link")
         val embedUrl = "https://www.instagram.com/p/$code/embed/captioned/"
         val attempts = listOf<Pair<String, () -> String?>>(
@@ -205,6 +208,28 @@ object SiteImages {
         val href = runCatching { webPage(context, url, 1500, "location.href") }.getOrNull()
         postLink(href.orEmpty())?.let { return it }
         log("[reddit] the share link couldn't be resolved")
+        return url
+    }
+
+    /**
+     * An instagram.com/share/… link turned into the post's own link (instagram.com/reel/CODE/), which
+     * Instagram answers with a redirect. The link as it is when that doesn't work.
+     */
+    fun resolveInstagramShareLink(context: Context, url: String, log: (String) -> Unit = {}): String {
+        if (!instagramShareRegex.containsMatchIn(url)) return url
+        log("[instagram] resolving the share link")
+        // (the answer's Location can be a path without the site: /reel/CODE/?…)
+        fun post(text: String) = instagramRegex.find(if (text.startsWith("/")) "instagram.com$text" else text)
+            ?.groupValues?.get(1)?.let { "https://www.instagram.com/p/$it/" }
+        runCatching {
+            val noRedirects = client.newBuilder().followRedirects(false).followSslRedirects(false).build()
+            noRedirects.newCall(Request.Builder().url(url).header("User-Agent", BROWSER_UA).build()).execute().use { r ->
+                post(r.header("Location").orEmpty())?.let { return it }
+            }
+        }
+        val href = runCatching { webPage(context, url, 1500, "location.href") }.getOrNull()
+        post(href.orEmpty())?.let { return it }
+        log("[instagram] the share link couldn't be resolved")
         return url
     }
 

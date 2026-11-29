@@ -160,6 +160,13 @@
             android:key="navigation_bar"
             android:title="@string/preferred_home_screen" />
 
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:icon="@drawable/baseline_home_filled_24"
+            app:key="nav_minimal"
+            app:summary="@string/nav_minimal_summary"
+            app:title="@string/nav_minimal" />
+
         <ListPreference
             android:defaultValue="always"
             android:entries="@array/label_visibility"
@@ -234,17 +241,6 @@
             android:key="youtube_quick_format_list"
             app:title="@string/youtube_quick_format_list"
             app:summary="@string/youtube_quick_format_list_summary" />
-
-        <!-- YTindir: off (the default), a choice in the quick list is only marked and its Download button
-             starts the download; on, a choice closes the list and goes back to the download card -->
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="false"
-            android:icon="@drawable/baseline_download_24"
-            android:key="quick_pick_opens_card"
-            android:dependency="youtube_quick_format_list"
-            app:title="@string/quick_pick_opens_card"
-            app:summary="@string/quick_pick_opens_card_summary" />
 
         <SwitchPreferenceCompat
             android:widgetLayout="@layout/preferece_material_switch"

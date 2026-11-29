@@ -47,6 +47,7 @@ object FloatingNavUtil {
     fun register(activity: FragmentActivity) {
         activity.findViewById<View>(R.id.bottomNavigationView)?.let { nav ->
             if (nav is BottomNavigationView) {
+                applyStyle(nav)
                 // keep labels and the press ripple inside the rounded pill
                 nav.clipToOutline = true
                 // YTindir: frosted glass over the screen content (Android 12+)
@@ -63,6 +64,52 @@ object FloatingNavUtil {
             },
             true
         )
+    }
+
+    /** Settings → General: "Minimal navigation bar" (icons only, smaller) instead of the labelled one */
+    const val MINIMAL_PREF = "nav_minimal"
+
+    fun isMinimal(context: android.content.Context) =
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean(MINIMAL_PREF, false)
+
+    /**
+     * The floating nav's two looks, both a compact glass pill only as wide as its items need:
+     * - labelled: icons with their names under them, a faint capsule behind the chosen one
+     * - minimal: icons only, a lower bar, the chosen one in a coloured capsule
+     */
+    fun applyStyle(nav: BottomNavigationView) {
+        val context = nav.context
+        val minimal = isMinimal(context)
+        NavbarUtil.init(context)
+        val count = NavbarUtil.getNavBarItems(context).count { it.isVisible }.coerceAtLeast(1)
+        (nav.layoutParams as? androidx.constraintlayout.widget.ConstraintLayout.LayoutParams)?.let { lp ->
+            lp.height = dp(context, if (minimal) 56 else 60)
+            lp.matchConstraintMaxWidth = dp(context, (if (minimal) 72 else 88) * count + 16)
+            nav.layoutParams = lp
+        }
+        nav.setPadding(dp(context, 8), 0, dp(context, 8), 0)
+        if (minimal) {
+            nav.labelVisibilityMode = com.google.android.material.navigation.NavigationBarView.LABEL_VISIBILITY_UNLABELED
+            nav.itemIconSize = dp(context, 24)
+            // without a label the icon sits in the middle only without a top padding
+            nav.setItemPaddingTop(0)
+            nav.setItemPaddingBottom(0)
+            nav.itemActiveIndicatorWidth = dp(context, 60)
+            nav.itemActiveIndicatorHeight = dp(context, 40)
+            val container = MaterialColors.getColor(nav, com.google.android.material.R.attr.colorPrimaryContainer)
+            val onContainer = MaterialColors.getColor(nav, com.google.android.material.R.attr.colorOnPrimaryContainer)
+            val onSurface = MaterialColors.getColor(nav, com.google.android.material.R.attr.colorOnSurface)
+            nav.itemActiveIndicatorColor = ColorStateList.valueOf(ColorUtils.setAlphaComponent(container, 0xE6))
+            nav.itemIconTintList = ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                intArrayOf(onContainer, ColorUtils.setAlphaComponent(onSurface, 0x9E)))
+        } else {
+            nav.itemIconSize = dp(context, 22)
+            nav.setItemPaddingTop(dp(context, 7))
+            nav.setItemPaddingBottom(dp(context, 7))
+            nav.itemActiveIndicatorWidth = dp(context, 52)
+            nav.itemActiveIndicatorHeight = dp(context, 28)
+        }
     }
 
     private fun applyTo(activity: FragmentActivity, root: View) {

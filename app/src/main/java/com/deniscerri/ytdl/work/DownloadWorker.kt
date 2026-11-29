@@ -744,7 +744,7 @@ class DownloadWorker(
                                 SocialMediaUtil.hasInstagramSession(cookieFile) &&
                                 !instagramCookieRetried.contains(downloadItem.id) &&
                                 // still logged in: the failure is something else, the cookies stay
-                                withContext(Dispatchers.IO) { SocialMediaUtil.checkInstagramSession(cookieFile) }
+                                withContext(Dispatchers.IO) { SocialMediaUtil.checkInstagramSession(cookieFile, SocialMediaUtil.instagramUserAgent(context)) }
                                     .also { if (it == null) instagramCookieRetryOnce.add(downloadItem.id) } != true &&
                                 instagramCookieRetried.add(downloadItem.id)) {
                                 SocialMediaUtil.setInstagramSessionStale(sharedPreferences, cookieFile, true)
@@ -844,12 +844,17 @@ class DownloadWorker(
                         }
                     }
 
-                    if (hasDownloadDelay) {
-                        downloadLock.withLock {
+                    try {
+                        if (hasDownloadDelay) {
+                            downloadLock.withLock {
+                                processDownloadBlock()
+                            }
+                        } else {
                             processDownloadBlock()
                         }
-                    } else {
-                        processDownloadBlock()
+                    } finally {
+                        // finished, failed, cancelled or paused: the card's saved progress goes
+                        WorkerEventBus.clear(downloadItem.id)
                     }
                 }
 

@@ -99,7 +99,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
             val header = sharedPreferences.getString("useragent_header", "")
             if (useHeader && !header.isNullOrBlank()){
                 addOption("--add-header","User-Agent:${header}")
-            }
+            } else instagramLoginUserAgent(url)?.let { addOption("--user-agent", it) }
         }
 
         val proxy = sharedPreferences.getString("proxy", "")
@@ -177,6 +177,17 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
     }
 
     /**
+     * YTindir: for an Instagram link with an Instagram login in the cookies, the browser the login
+     * was made in (see SocialMediaUtil.instagramUserAgent); null otherwise, yt-dlp's own then.
+     */
+    private fun instagramLoginUserAgent(url: String?): String? {
+        if (SocialMediaUtil.siteOf(url) != SocialMediaUtil.Site.INSTAGRAM) return null
+        var session = false
+        FileUtil.getCookieFile(context) { session = SocialMediaUtil.hasInstagramSession(File(it)) }
+        return if (session) SocialMediaUtil.instagramUserAgent(context) else null
+    }
+
+    /**
      * YTindir: whether yt-dlp gets the cookies for [url]: not for Instagram posts while the saved
      * Instagram session is known to be logged out (see SocialMediaUtil.isInstagramSessionStale).
      */
@@ -200,7 +211,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         val file = cookieFile ?: return null
         if (!SocialMediaUtil.hasInstagramSession(file)) return null
         // still logged in: the failure is something else, the cookies stay
-        val session = withContext(Dispatchers.IO) { SocialMediaUtil.checkInstagramSession(file) }
+        val session = withContext(Dispatchers.IO) { SocialMediaUtil.checkInstagramSession(file, SocialMediaUtil.instagramUserAgent(context)) }
         if (session == true) return null
         SocialMediaUtil.setInstagramSessionStale(sharedPreferences, file, true)
         val result = runCatching { attempt() }
@@ -224,8 +235,11 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
     suspend fun getFromYTDL(originalQuery: String, singleItem: Boolean = false, resultsGenerated: suspend (pagedResults: List<ResultItem>) -> Unit): List<ResultItem> {
         // YTindir: Reddit's share links (reddit.com/r/x/s/abc) answer yt-dlp with "403 Blocked":
         // the post's own link instead
+        // (Instagram's share links, instagram.com/share/abc, aren't known to yt-dlp at all)
         val query = if (originalQuery.contains("http") && SiteImages.isReddit(originalQuery)) {
             withContext(Dispatchers.IO) { SiteImages.resolveRedditShareLink(context, originalQuery.trim()) }
+        } else if (originalQuery.contains("http") && SiteImages.isInstagramPost(originalQuery)) {
+            withContext(Dispatchers.IO) { SiteImages.resolveInstagramShareLink(context, originalQuery.trim()) }
         } else originalQuery
         val searchEngine = sharedPreferences.getString("search_engine", "ytsearch")
 
@@ -1200,7 +1214,11 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
             request.addOption("--print", "after_move:'%(filepath,_filename)s'")
         } else {
             downDir = File(FileUtil.getCacheDownloadsPath(context), downloadItem.id.toString()).apply {
-                deleteRecursively()
+                // YTindir: a paused or stopped download (its .part / .ytdl files, and streams already
+                // downloaded but not merged yet) is kept, so yt-dlp goes on from where it stopped instead
+                // of starting over; only a folder without an unfinished download is emptied
+                val unfinished = walkTopDown().any { f -> f.isFile && (f.name.endsWith(".part") || f.name.endsWith(".ytdl")) }
+                if (!unfinished) deleteRecursively()
                 mkdirs()
             }
         }
@@ -1245,6 +1263,9 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         if (useCookiesFor(downloadItem.url)){
             FileUtil.getCookieFile(context){
                 request.addOption("--cookies", it)
+            }
+            if (!(sharedPreferences.getBoolean("use_header", false) && !sharedPreferences.getString("useragent_header", "").isNullOrBlank())) {
+                instagramLoginUserAgent(downloadItem.url)?.let { request.addOption("--user-agent", it) }
             }
         }
 
@@ -1888,9 +1909,10 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                 if (hasGenericResulutionFormat.isNotBlank()) formatSorting.add("fps")
 
                 // YTindir: Instagram, X, TikTok, Facebook and VK get their best quality (yt-dlp's own order
-                // already puts Instagram's dash first), not the resolution cap or codec
+                // already puts Instagram's dash first), not the resolution cap or codec; with a format
+                // picked on the card too, so its fallbacks don't fall to H.264 (720p on Instagram)
                 val socialSite = SocialMediaUtil.siteOf(downloadItem.url)
-                if (socialSite != null && usingGenericFormat) {
+                if (socialSite != null) {
                     formatSorting.removeAll { it.startsWith("res:") || it.startsWith("vcodec:") || it.startsWith("vext:") || it == "fps" }
                 }
 

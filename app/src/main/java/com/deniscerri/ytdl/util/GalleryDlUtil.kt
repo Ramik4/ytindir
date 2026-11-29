@@ -72,6 +72,11 @@ object GalleryDlUtil {
             val header = preferences.getString("useragent_header", "").orEmpty()
             if (preferences.getBoolean("use_header", false) && header.isNotBlank()) {
                 args += listOf("--user-agent", header)
+            } else if (SiteImages.isInstagramPost(url) || url.contains("instagram.com/")) {
+                // the same browser as the Instagram login of the cookies (see SocialMediaUtil.instagramUserAgent)
+                if (hasLogin(context, "instagram.com", "sessionid")) {
+                    args += listOf("--user-agent", SocialMediaUtil.instagramUserAgent(context))
+                }
             }
         }
 

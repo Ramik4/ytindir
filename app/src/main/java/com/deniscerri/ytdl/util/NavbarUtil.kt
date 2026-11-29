@@ -100,6 +100,11 @@ object NavbarUtil {
     }
 
     fun NavigationBarView.setLabelVisibility() {
+        // YTindir: the minimal nav has no labels at all
+        if (this is com.google.android.material.bottomnavigation.BottomNavigationView && FloatingNavUtil.isMinimal(context)) {
+            labelVisibilityMode = NavigationBarView.LABEL_VISIBILITY_UNLABELED
+            return
+        }
         val labelVisibilityMode = when (
             settings.getString("label_visibility", "always")
         ) {

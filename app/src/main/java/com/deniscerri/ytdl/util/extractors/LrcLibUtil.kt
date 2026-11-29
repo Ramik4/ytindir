@@ -10,6 +10,10 @@ import kotlin.math.abs
 object LrcLibUtil {
     private const val API = "https://lrclib.net/api"
     private const val DURATION_TOLERANCE = 5
+    // (YTDLnis) busy or failing answers are asked again a few times, waiting longer each time
+    private const val MAX_ATTEMPTS = 4
+    private const val MAX_RETRY_DELAY_MS = 10_000L
+    private val RETRY_CODES = setOf(429, 500, 502, 503, 504)
     private val lrcStamp = Regex("""\[(\d+):(\d+(?:\.\d+)?)]""")
     private val junkBrackets = Regex(
         """\s*[(\[][^)\]]*(?:official|video|audio|lyric|visuali[sz]er|\bhd\b|\b4k\b|\bmv\b|remaster)[^)\]]*[)\]]""",
@@ -35,19 +39,36 @@ object LrcLibUtil {
             .map { "${it.key}=${URLEncoder.encode(it.value, "UTF-8")}" }
             .joinToString("&")
         // YTindir: a failed request (400, timeout...) used to throw and skip every other attempt,
-        // so lyrics always ended up "not found"
-        return runCatching {
-            val conn = URL("$API/$path" + if (query.isNotEmpty()) "?$query" else "").openConnection() as HttpURLConnection
-            try {
-                conn.setRequestProperty("User-Agent", "YTindir (https://github.com/RAMiK4/ytindir)")
-                conn.connectTimeout = 8000
-                conn.readTimeout = 10000
-                if (conn.responseCode !in 200..299) null
-                else conn.inputStream.bufferedReader().use { it.readText() }
-            } finally {
-                conn.disconnect()
-            }
-        }.getOrNull()
+        // so lyrics always ended up "not found": it gives null instead
+        val url = URL("$API/$path" + if (query.isNotEmpty()) "?$query" else "")
+        repeat(MAX_ATTEMPTS) { attempt ->
+            var delayMs = minOf(1000L shl attempt, MAX_RETRY_DELAY_MS)
+            val retry = runCatching {
+                val conn = url.openConnection() as HttpURLConnection
+                try {
+                    conn.setRequestProperty("User-Agent", "YTindir (https://github.com/RAMiK4/ytindir)")
+                    conn.connectTimeout = 8000
+                    conn.readTimeout = 10000
+                    val code = conn.responseCode
+                    when {
+                        code in 200..299 -> return conn.inputStream.bufferedReader().use { it.readText() }
+                        code in RETRY_CODES -> {
+                            conn.getHeaderField("Retry-After")?.toDoubleOrNull()?.let {
+                                delayMs = (it * 1000).toLong().coerceIn(0, MAX_RETRY_DELAY_MS)
+                            }
+                            true
+                        }
+                        // 404 and the like: asking again won't change it
+                        else -> false
+                    }
+                } finally {
+                    conn.disconnect()
+                }
+            }.getOrDefault(true) // a timeout or a lost connection: once more
+            if (!retry) return null
+            if (attempt < MAX_ATTEMPTS - 1) Thread.sleep(delayMs)
+        }
+        return null
     }
 
     fun parseLrc(text: String?): List<LrcLine> {

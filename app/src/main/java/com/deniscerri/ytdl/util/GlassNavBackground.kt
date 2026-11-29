@@ -2,6 +2,11 @@ package com.deniscerri.ytdl.util
 
 import android.graphics.Canvas
 import android.graphics.ColorFilter
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Outline
 import android.graphics.PixelFormat
 import android.graphics.Rect
@@ -21,7 +26,8 @@ import com.google.android.material.color.MaterialColors
 
 /**
  * YTindir: frosted glass for the floating bottom navigation (Android 12+): the screen content
- * under the nav, blurred, with a light tint and edge over it.
+ * under the nav, blurred and a little more colourful (as glass makes it look), with a tint, a soft
+ * light on its upper half and an edge that is brighter at the top, all in a full pill shape.
  *
  * The content view is drawn again into a [RenderNode] with a blur effect, at the nav's place,
  * only when the content changed (scrolled, loaded an image...) or the nav moved, so a still
@@ -35,16 +41,28 @@ class GlassNavBackground private constructor(
 
     private val density = host.resources.displayMetrics.density
     private val node = RenderNode("ytindr_glass_nav").apply {
-        val radius = 22 * density
-        setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP))
+        val radius = 28 * density
+        val saturate = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(1.5f) })
+        // blurred first, then the colours lifted
+        setRenderEffect(RenderEffect.createChainEffect(
+            RenderEffect.createColorFilterEffect(saturate),
+            RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)))
     }
     // what is under the content where it has no background of its own
     private val backdrop = MaterialColors.getColor(host, android.R.attr.colorBackground)
     private val tint = GradientDrawable().apply {
-        cornerRadius = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 26f, host.resources.displayMetrics)
         setColor(ContextCompat.getColor(host.context, R.color.ytindr_nav_glass))
-        setStroke(density.toInt().coerceAtLeast(1), ContextCompat.getColor(host.context, R.color.ytindr_nav_glass_stroke))
     }
+    private val sheenTop = ContextCompat.getColor(host.context, R.color.ytindr_nav_sheen)
+    private val edgeTop = ContextCompat.getColor(host.context, R.color.ytindr_nav_edge_top)
+    private val edgeBottom = ContextCompat.getColor(host.context, R.color.ytindr_nav_edge_bottom)
+    private val sheen = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = density.coerceAtLeast(1f)
+    }
+    private val shape = RectF()
+    private var radius = 0f
     private val hostLocation = IntArray(2)
     private val sourceLocation = IntArray(2)
     private var failed = false
@@ -78,10 +96,23 @@ class GlassNavBackground private constructor(
         }
         tint.bounds = b
         tint.draw(canvas)
+        canvas.drawRoundRect(shape, radius, radius, sheen)
+        val inset = edge.strokeWidth / 2
+        canvas.drawRoundRect(shape.left + inset, shape.top + inset, shape.right - inset, shape.bottom - inset,
+            radius - inset, radius - inset, edge)
     }
 
     override fun onBoundsChange(bounds: Rect) {
+        // a full pill whatever the nav's height
+        radius = bounds.height() / 2f
+        tint.cornerRadius = radius
         tint.bounds = bounds
+        shape.set(bounds)
+        val top = bounds.top.toFloat()
+        sheen.shader = LinearGradient(0f, top, 0f, top + bounds.height() * 0.6f,
+            sheenTop, sheenTop and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        edge.shader = LinearGradient(0f, top, 0f, bounds.bottom.toFloat(),
+            edgeTop, edgeBottom, Shader.TileMode.CLAMP)
     }
 
     override fun getOutline(outline: Outline) {
@@ -101,6 +132,10 @@ class GlassNavBackground private constructor(
             val glass = GlassNavBackground(nav, source)
             nav.background = glass
             nav.clipToOutline = true
+            // a soft shadow under the glass, so it lifts off the content
+            nav.elevation = 10 * nav.resources.displayMetrics.density
+            nav.outlineAmbientShadowColor = 0x40000000
+            nav.outlineSpotShadowColor = 0x59000000
             val last = IntArray(2)
             val now = IntArray(2)
             nav.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {

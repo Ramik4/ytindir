@@ -92,9 +92,23 @@ object GeneralSettingsModule : SettingModule {
                     }
                 }
             }
+            // YTindir: the floating nav with labels, or minimal (icons only, smaller)
+            "nav_minimal" -> {
+                pref.apply {
+                    isVisible = !context.resources.getBoolean(R.bool.uses_side_nav)
+                    setOnPreferenceChangeListener { _, minimal ->
+                        host.findPref("label_visibility")?.isEnabled = minimal != true
+                        ThemeUtil.recreateMain()
+                        host.refreshUI()
+                        true
+                    }
+                }
+            }
             "label_visibility" -> {
                 pref.apply {
                     isVisible = !context.resources.getBoolean(R.bool.uses_side_nav)
+                    // the minimal nav has no labels
+                    isEnabled = !com.deniscerri.ytdl.util.FloatingNavUtil.isMinimal(context)
                     setOnPreferenceChangeListener { _, _ ->
                         ThemeUtil.recreateMain()
                         host.refreshUI()

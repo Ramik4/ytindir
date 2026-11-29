@@ -167,7 +167,8 @@ class ResultRepository(private val resultDao: ResultDao, commandTemplateDao: Com
     }
 
     private suspend fun getYoutubeVideo(inputQuery: String, resetResults: Boolean, addToResults: Boolean) : List<ResultItem>{
-        val theURL = inputQuery.replace("\\?list.*".toRegex(), "")
+        // (YTDLnis: only the playlist part goes, from ?list= or &list=, the rest of the link stays)
+        val theURL = inputQuery.replace("([?&])list=[^&#]*&?".toRegex(), "$1").trimEnd('?', '&')
         val newpipeExtractorResult = if (isUsingNewPipeExtractorDataFetching()) {
             newPipeUtil.getVideoData(theURL)
         }else {
@@ -177,7 +178,7 @@ class ResultRepository(private val resultDao: ResultDao, commandTemplateDao: Com
         val res = if (newpipeExtractorResult.isSuccess) {
             newpipeExtractorResult.getOrNull()!!
         }else{
-            ytdlpUtil.getFromYTDL( inputQuery, resultsGenerated = {})
+            ytdlpUtil.getFromYTDL( theURL, resultsGenerated = {})
         }
         currentCoroutineContext().ensureActive()
 
