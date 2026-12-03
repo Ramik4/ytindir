@@ -613,4 +613,9 @@
     <string name="name_presets">Fertige Vorlagen</string>
     <string name="name_example">Beispiel: %1$s</string>
     <string name="name_sample_title">Videotitel</string>
+    <string name="audio_from_video_quality">Audio von reinen Video-Seiten</string>
+    <string name="audio_from_video_quality_summary">Auf Seiten ohne separate Tonspur (Rutube, VK, Dzen…) wird der Ton aus einem Video genommen. Ein kleines Video heißt viel weniger Download</string>
+    <string name="audio_from_video_smallest">Kleinstes Video (144p/240p)</string>
+    <string name="audio_from_video_360">Bis 360p</string>
+    <string name="audio_from_video_best">Bestes Video (bis 1080p)</string>
 </resources>

@@ -1435,6 +1435,10 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
 
                 var abrSort = ""
 
+                // YTindir: sites with no audio-only stream (Rutube, VK, Dzen...) only offer videos with sound.
+                // Plain "b" would fetch the full HD/FHD video just to take its audio, so take it from the video size the user chose
+                val baFallback = "ba/${FormatUtil.audioFromVideoSelector(sharedPreferences.getString("audio_from_video_quality", FormatUtil.AUDIO_FROM_VIDEO_SMALLEST))}"
+
                 var audioQualityId : String = downloadItem.format.format_id
                 // YTindir: the quick card's Opus / M4A / MP3: the best audio, as that codec where it can be
                 if (QuickFormats.isQuickAudio(downloadItem.format)) {
@@ -1443,26 +1447,26 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                 }
                 if (audioQualityId.isBlank() || listOf("0", context.getString(R.string.best_quality), "ba", "best", "", context.getString(
                         R.string.worst_quality), "wa", "worst").contains(audioQualityId)){
-                    audioQualityId = "ba/b"
+                    audioQualityId = baFallback
                 }else if(audioQualityId.contains("kbps_ytdlnisgeneric")){
                     abrSort = audioQualityId.split("kbps")[0]
-                    audioQualityId = ""
+                    audioQualityId = baFallback
                 }else{
-                    audioQualityId += "/ba/b"
+                    audioQualityId += "/$baFallback"
                 }
 
-                if ((audioQualityId.isBlank() || audioQualityId == "ba/b") && formatImportance.contains("prefer_drc")) {
-                    audioQualityId = "ba[format_id$=-drc]/${audioQualityId.ifEmpty { "ba/b" }}"
+                if ((audioQualityId.isBlank() || audioQualityId == baFallback) && formatImportance.contains("prefer_drc")) {
+                    audioQualityId = "ba[format_id$=-drc]/${audioQualityId.ifEmpty { baFallback }}"
                 }
 
-                if ((audioQualityId.isBlank() || audioQualityId == "ba/b") && preferredLanguage.isNotBlank()) {
-                    audioQualityId = "ba[language^=$preferredLanguage]/${audioQualityId.ifEmpty { "ba/b" }}"
+                if ((audioQualityId.isBlank() || audioQualityId == baFallback) && preferredLanguage.isNotBlank()) {
+                    audioQualityId = "ba[language^=$preferredLanguage]/${audioQualityId.ifEmpty { baFallback }}"
                 }
 
                 if (audioQualityId.isNotBlank()) {
                     if (audioQualityId.matches(".*-[0-9]+.*".toRegex())) {
                         audioQualityId = if(!downloadItem.format.lang.isNullOrBlank() && downloadItem.format.lang != "None"){
-                            "ba[format_id~='^(${audioQualityId.split("-")[0]})'][language^=${downloadItem.format.lang}]/ba/b"
+                            "ba[format_id~='^(${audioQualityId.split("-")[0]})'][language^=${downloadItem.format.lang}]/$baFallback"
                         }else{
                             "$audioQualityId/${audioQualityId.split("-")[0]}"
                         }

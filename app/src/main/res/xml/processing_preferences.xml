@@ -130,6 +130,15 @@
             app:useSimpleSummaryProvider="true"
             app:title="@string/audio_format" />
 
+        <ListPreference
+            android:defaultValue="smallest"
+            android:entries="@array/audio_from_video_quality"
+            android:entryValues="@array/audio_from_video_quality_values"
+            android:icon="@drawable/ic_video"
+            app:key="audio_from_video_quality"
+            app:summary="@string/audio_from_video_quality_summary"
+            app:title="@string/audio_from_video_quality" />
+
         <EditTextPreference
         app:isPreferenceVisible="false"
             app:key="format_id_audio"

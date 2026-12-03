@@ -618,4 +618,9 @@
     <string name="name_presets">テンプレート</string>
     <string name="name_example">例: %1$s</string>
     <string name="name_sample_title">動画タイトル</string>
+    <string name="audio_from_video_quality">動画のみのサイトの音声</string>
+    <string name="audio_from_video_quality_summary">音声が別にないサイト（Rutube、VK、Dzen など）では動画から音声を取り出します。小さい動画ならダウンロード量が大幅に減ります</string>
+    <string name="audio_from_video_smallest">最小の動画 (144p/240p)</string>
+    <string name="audio_from_video_360">360pまで</string>
+    <string name="audio_from_video_best">最高の動画 (1080pまで)</string>
 </resources>

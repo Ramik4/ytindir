@@ -714,4 +714,9 @@
     <string name="name_presets">现成模板</string>
     <string name="name_example">示例：%1$s</string>
     <string name="name_sample_title">视频标题</string>
+    <string name="audio_from_video_quality">仅视频网站的音频</string>
+    <string name="audio_from_video_quality_summary">在没有单独音轨的网站（Rutube、VK、Dzen 等）上，音频取自视频。小视频意味着下载量少得多</string>
+    <string name="audio_from_video_smallest">最小视频 (144p/240p)</string>
+    <string name="audio_from_video_360">最高 360p</string>
+    <string name="audio_from_video_best">最佳视频（最高 1080p）</string>
 </resources>

@@ -833,6 +833,18 @@
         <item>opus</item>
     </string-array>
 
+    <string-array name="audio_from_video_quality">
+        <item>@string/audio_from_video_smallest</item>
+        <item>@string/audio_from_video_360</item>
+        <item>@string/audio_from_video_best</item>
+    </string-array>
+
+    <string-array name="audio_from_video_quality_values">
+        <item>smallest</item>
+        <item>360</item>
+        <item>best</item>
+    </string-array>
+
     <string-array name="audio_codec_values_ytdlp">
         <item></item>
         <item>aac</item>

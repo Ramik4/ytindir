@@ -496,4 +496,24 @@ class FormatUtil(private var context: Context) {
 
     private fun Format.fpsValue(): Float =
         fps?.toFloatOrNull() ?: Regex("\\d{3,4}p(\\d{2,3})").find(format_note)?.groupValues?.get(1)?.toFloatOrNull() ?: 0f
+
+    companion object {
+        const val AUDIO_FROM_VIDEO_SMALLEST = "smallest"
+        const val AUDIO_FROM_VIDEO_360 = "360"
+        const val AUDIO_FROM_VIDEO_BEST = "best"
+
+        // a box: the video's longer side fits in it, so a vertical video counts the same as a wide one
+        private fun box(side: Int) = "b[height<=$side][width<=$side]"
+
+        /**
+         * YTindir: the yt-dlp selector for the video an audio download takes its sound from,
+         * on sites with no audio-only stream. Steps are 144p (256), 240p (430), 360p (640), 480p (860);
+         * "w" when the sizes are unknown.
+         */
+        fun audioFromVideoSelector(choice: String?): String = when (choice) {
+            AUDIO_FROM_VIDEO_BEST -> "${box(1920)}/b"
+            AUDIO_FROM_VIDEO_360 -> "${box(640)}/w"
+            else -> listOf(256, 430, 640, 860).joinToString("/") { box(it) } + "/w"
+        }
+    }
 }
