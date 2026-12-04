@@ -14,6 +14,7 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/download_card_view"
+            app:cardBackgroundColor="@color/ytindir_no_thumbnail"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:cardCornerRadius="20dp"

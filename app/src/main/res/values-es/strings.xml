@@ -704,7 +704,7 @@
     <string name="name_example">Ejemplo: %1$s</string>
     <string name="name_sample_title">Título del vídeo</string>
     <string name="audio_from_video_quality">Audio de sitios solo con vídeo</string>
-    <string name="audio_from_video_quality_summary">En sitios sin audio separado (Rutube, VK, Dzen…), el audio se toma de un vídeo. Un vídeo pequeño significa una descarga mucho menor</string>
+    <string name="audio_from_video_quality_summary">En sitios sin audio separado (como Rutube), el audio se toma de un vídeo. Un vídeo pequeño significa una descarga mucho menor</string>
     <string name="audio_from_video_smallest">Vídeo más pequeño (144p/240p)</string>
     <string name="audio_from_video_360">Hasta 360p</string>
     <string name="audio_from_video_best">Mejor vídeo (hasta 1080p)</string>

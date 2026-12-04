@@ -406,7 +406,8 @@ object Extensions {
         return "https://i.ytimg.com/vi/$id/mqdefault.jpg"
     }
 
-    fun ImageView.loadThumbnail(hideThumb: Boolean, originalURL: String){
+    /** [placeholder]: a color shown when there is no thumbnail or it fails to load (an expired link) */
+    fun ImageView.loadThumbnail(hideThumb: Boolean, originalURL: String, placeholder: Int? = null){
         val imageURL = lowDataThumbnail(context, originalURL)
         if(!hideThumb){
             if (imageURL.isNotEmpty()) {
@@ -414,11 +415,18 @@ object Extensions {
                     .load(imageURL)
                     .resize(1280, 0)
                     .onlyScaleDown()
+                    .apply { if (placeholder != null) error(placeholder) }
                     .into(this)
 
+            } else if (placeholder != null) {
+                Picasso.get().cancelRequest(this)
+                setImageResource(placeholder)
             } else {
                 Picasso.get().load(R.color.black).into(this)
             }
+        } else if (placeholder != null) {
+            Picasso.get().cancelRequest(this)
+            setImageDrawable(null)
         }
     }
 

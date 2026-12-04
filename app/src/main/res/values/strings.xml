@@ -780,7 +780,7 @@
     <string name="discard_card_close">Close</string>
     <string name="discard_card_keep">Keep editing</string>
     <string name="audio_from_video_quality">Audio from video-only sites</string>
-    <string name="audio_from_video_quality_summary">On sites with no separate audio (Rutube, VK, Dzen…), audio is taken from a video. A small video means a much smaller download</string>
+    <string name="audio_from_video_quality_summary">On sites with no separate audio (like Rutube), audio is taken from a video. A small video means a much smaller download</string>
     <string name="audio_from_video_smallest">Smallest video (144p/240p)</string>
     <string name="audio_from_video_360">Up to 360p</string>
     <string name="audio_from_video_best">Best video (up to 1080p)</string>

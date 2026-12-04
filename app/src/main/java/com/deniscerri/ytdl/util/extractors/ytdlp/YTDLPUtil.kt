@@ -454,6 +454,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                 }
                 addSourceFormats(site, formats)
             }
+            trimVideoSiteFormats(url, formats)
 
             val chaptersInJSON = if (jsonObject.has("chapters") && jsonObject.get("chapters") is JSONArray) jsonObject.getJSONArray("chapters") else null
             val listType: Type = object : TypeToken<List<ChapterItem>>() {}.type
@@ -752,8 +753,23 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         }
 
         SocialMediaUtil.siteOf(url)?.let { addSourceFormats(it, formats) }
+        trimVideoSiteFormats(url, formats)
 
         return formats
+    }
+
+    private val dzenOrOkRegex = Regex("""^(?:https?://)?(?:[\w-]+\.)*(?:dzen\.ru|zen\.yandex\.ru|ok\.ru|odnoklassniki\.ru)/""", RegexOption.IGNORE_CASE)
+
+    // YTindir: Dzen and Ok.ru give each quality up to three times: a video and audio apart (DASH / webm,
+    // with their bitrate, so a size), a video with its sound over HLS, and plain mp4 files with no
+    // resolution, bitrate or size. When the separate videos and audio are there, only they stay in the list
+    private fun trimVideoSiteFormats(url: String, formats: MutableList<Format>) {
+        if (!dzenOrOkRegex.containsMatchIn(url)) return
+        val hasCodec = { c: String? -> !c.isNullOrBlank() && c != "none" && c != "unknown" }
+        val separateVideos = formats.filter { hasCodec(it.vcodec) && !hasCodec(it.acodec) && it.height != null && !it.format_id.startsWith("hls") }
+        val audios = formats.filter { !hasCodec(it.vcodec) && hasCodec(it.acodec) }
+        if (separateVideos.isEmpty() || audios.isEmpty()) return
+        formats.retainAll { it in separateVideos || it in audios }
     }
 
     // YTindir: TikTok's own formats are recompressed; the original upload comes from tikwm.com

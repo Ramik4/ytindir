@@ -795,7 +795,7 @@
     <string name="discard_card_close">Kapat</string>
     <string name="discard_card_keep">Düzenlemeye devam et</string>
     <string name="audio_from_video_quality">Yalnızca video sunan sitelerde ses</string>
-    <string name="audio_from_video_quality_summary">Ayrı sesi olmayan sitelerde (Rutube, VK, Dzen…) ses bir videodan alınır. Küçük video çok daha az veri demek</string>
+    <string name="audio_from_video_quality_summary">Ayrı sesi olmayan sitelerde (Rutube gibi) ses bir videodan alınır. Küçük video çok daha az veri demek</string>
     <string name="audio_from_video_smallest">En küçük video (144p/240p)</string>
     <string name="audio_from_video_360">360p\'ye kadar</string>
     <string name="audio_from_video_best">En iyi video (1080p\'ye kadar)</string>

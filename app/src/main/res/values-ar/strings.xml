@@ -719,7 +719,7 @@
     <string name="name_example">مثال: %1$s</string>
     <string name="name_sample_title">عنوان الفيديو</string>
     <string name="audio_from_video_quality">الصوت من مواقع الفيديو فقط</string>
-    <string name="audio_from_video_quality_summary">في المواقع التي لا تقدم صوتًا منفصلًا (Rutube وVK وDzen…) يُؤخذ الصوت من فيديو. الفيديو الصغير يعني تنزيلًا أصغر بكثير</string>
+    <string name="audio_from_video_quality_summary">في المواقع التي لا تقدم صوتًا منفصلًا (مثل Rutube) يُؤخذ الصوت من فيديو. الفيديو الصغير يعني تنزيلًا أصغر بكثير</string>
     <string name="audio_from_video_smallest">أصغر فيديو (144p/240p)</string>
     <string name="audio_from_video_360">حتى 360p</string>
     <string name="audio_from_video_best">أفضل فيديو (حتى 1080p)</string>

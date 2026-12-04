@@ -480,4 +480,6 @@
     <color name="ytindr_dark_surfaceContainerHighest">#202020</color>
     <color name="ytindr_dark_surfaceDim">#0F0F0F</color>
     <color name="ytindr_dark_surfaceBright">#2E2E2E</color>
+    <!-- YTindir: a download card with no thumbnail: dark (its texts are white) but apart from the list's background -->
+    <color name="ytindir_no_thumbnail">#FF2E352F</color>
 </resources>

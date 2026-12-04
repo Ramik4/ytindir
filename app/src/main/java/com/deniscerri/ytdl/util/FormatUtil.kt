@@ -378,7 +378,11 @@ class FormatUtil(private var context: Context) {
                 videoCodecs[videoCodecsValues.indexOf(this)]
             }
         }
-        videoFormatsValues.forEachIndexed { index, it ->  formats.add(Format(it, containerPreference!!,videoCodecPreference,audioCodecPreference, "",0, videoFormats[index])) }
+        // YTindir: the settings list says "1080p (Full HD)"; a format card shows "1080p" with its own FHD badge
+        videoFormatsValues.forEachIndexed { index, it ->
+            val note = if (it.endsWith("p_ytdlnisgeneric")) it.substringBefore("_") else videoFormats[index]
+            formats.add(Format(it, containerPreference!!,videoCodecPreference,audioCodecPreference, "",0, note))
+        }
         formatIDPreference.forEach { formats.add(Format(it, containerPreference!!,resources.getString(R.string.preferred_format_id),"", "",1, it)) }
         return formats
     }

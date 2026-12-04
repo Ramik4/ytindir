@@ -2,4 +2,6 @@
 <resources>
     <dimen name="elevation_6dp">6dp</dimen>
     <dimen name="elevation_2dp">2dp</dimen>
+    <!-- YTindir: portrait dialogs take the whole width (their card keeps 16dp from the edges) -->
+    <item name="ytindir_dialog_min_width_minor" type="dimen">100%</item>
 </resources>

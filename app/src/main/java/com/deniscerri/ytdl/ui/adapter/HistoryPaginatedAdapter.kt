@@ -116,7 +116,8 @@ class HistoryPaginatedAdapter(onItemClickListener: OnItemClickListener, activity
 
             // THUMBNAIL ----------------------------------
             val hideThumb = sharedPreferences.getStringSet("hide_thumbnails", emptySet())!!.contains("downloads")
-            uiHandler.post { thumbnail.loadThumbnail(hideThumb, item.thumb) }
+            // YTindir: without a thumbnail (none, hidden or an expired link), a card of its own color, not the list's black
+            uiHandler.post { thumbnail.loadThumbnail(hideThumb, item.thumb, R.color.ytindir_no_thumbnail) }
 
             // TITLE  ----------------------------------
             val itemTitle = card.findViewById<TextView>(R.id.downloads_title)

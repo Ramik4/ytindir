@@ -715,7 +715,7 @@
     <string name="name_example">Contoh: %1$s</string>
     <string name="name_sample_title">Judul video</string>
     <string name="audio_from_video_quality">Audio dari situs khusus video</string>
-    <string name="audio_from_video_quality_summary">Di situs tanpa audio terpisah (Rutube, VK, Dzen…), audio diambil dari video. Video kecil berarti unduhan jauh lebih kecil</string>
+    <string name="audio_from_video_quality_summary">Di situs tanpa audio terpisah (seperti Rutube), audio diambil dari video. Video kecil berarti unduhan jauh lebih kecil</string>
     <string name="audio_from_video_smallest">Video terkecil (144p/240p)</string>
     <string name="audio_from_video_360">Hingga 360p</string>
     <string name="audio_from_video_best">Video terbaik (hingga 1080p)</string>

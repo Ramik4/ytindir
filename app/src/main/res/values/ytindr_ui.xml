@@ -77,6 +77,18 @@
         <item name="android:colorBackground">?attr/colorSurfaceContainerHigh</item>
         <item name="materialAlertDialogTitleTextStyle">@style/YTindir.DialogTitle</item>
         <item name="shapeAppearanceOverlay">@style/YTindir.Shape.Dialog</item>
+        <item name="alertDialogStyle">@style/YTindir.AlertDialog</item>
+        <!-- portrait: the dialog window takes the whole width, its card keeps 16dp from the edges -->
+        <item name="android:windowMinWidthMinor">@dimen/ytindir_dialog_min_width_minor</item>
+    </style>
+    <!-- YTindir: dialogs use more of the screen's width (16dp from the edges, not 24dp) and their
+         choices have less space around the radio button / check box, so long choices don't wrap
+         into narrow columns -->
+    <style name="YTindir.AlertDialog" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundInsetStart">16dp</item>
+        <item name="backgroundInsetEnd">16dp</item>
+        <item name="singleChoiceItemLayout">@layout/ytindir_dialog_singlechoice</item>
+        <item name="multiChoiceItemLayout">@layout/ytindir_dialog_multichoice</item>
     </style>
     <style name="YTindir.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
         <item name="android:textStyle">bold</item>
