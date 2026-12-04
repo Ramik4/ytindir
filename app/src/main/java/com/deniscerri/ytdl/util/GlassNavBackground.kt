@@ -27,7 +27,7 @@ import com.google.android.material.color.MaterialColors
 /**
  * YTindir: frosted glass for the floating bottom navigation (Android 12+): the screen content
  * under the nav, blurred and a little more colourful (as glass makes it look), with a tint, a soft
- * light on its upper half and an edge that is brighter at the top, all in a full pill shape.
+ * light on its upper half and an edge that is brighter at the top, all with corners 30% of its height round.
  *
  * The content view is drawn again into a [RenderNode] with a blur effect, at the nav's place,
  * only when the content changed (scrolled, loaded an image...) or the nav moved, so a still
@@ -103,9 +103,8 @@ class GlassNavBackground private constructor(
     }
 
     override fun onBoundsChange(bounds: Rect) {
-        // a full pill whatever the nav's height; the minimal bar 30% round
-        radius = if (FloatingNavUtil.isMinimal(host.context)) bounds.height() * FloatingNavUtil.MINIMAL_CORNER_FRACTION
-            else bounds.height() / 2f
+        // corners 30% of the nav's height round
+        radius = bounds.height() * FloatingNavUtil.CORNER_FRACTION
         tint.cornerRadius = radius
         tint.bounds = bounds
         shape.set(bounds)
