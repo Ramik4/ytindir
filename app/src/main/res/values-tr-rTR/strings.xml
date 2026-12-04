@@ -794,11 +794,11 @@
     <string name="discard_card_message">Burada ayarladığın kesimler ve kırpma kaybolacak.</string>
     <string name="discard_card_close">Kapat</string>
     <string name="discard_card_keep">Düzenlemeye devam et</string>
-    <string name="audio_from_video_quality">Yalnızca video sunan sitelerde ses</string>
+    <string name="audio_from_video_quality">Yalnızca video sunan sitelerden ses indirmesi</string>
     <string name="audio_from_video_quality_summary">Ayrı sesi olmayan sitelerde (Rutube gibi) ses bir videodan alınır. Küçük video çok daha az veri demek</string>
-    <string name="audio_from_video_smallest">En küçük video (144p/240p)</string>
-    <string name="audio_from_video_360">360p\'ye kadar</string>
-    <string name="audio_from_video_best">En iyi video (1080p\'ye kadar)</string>
+    <string name="audio_from_video_smallest">En küçük videodan (144p/240p)</string>
+    <string name="audio_from_video_360">360p videodan</string>
+    <string name="audio_from_video_best">En iyi videodan (1080p\'ye kadar)</string>
     <string name="quick_hint_data_saver">Veri tasarrufu</string>
     <string name="low_data_mode">Zayıf ağ modu</string>
     <string name="low_data_mode_summary">Çok yavaş veya kotalı bağlantılar için: linkler daha az veriyle okunur (YouTube web sayfası olmadan, küçük kapak resimleri), daha uzun beklenir ve daha çok denenir</string>

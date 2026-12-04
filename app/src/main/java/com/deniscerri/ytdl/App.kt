@@ -180,6 +180,14 @@ class App : Application() {
             }.apply()
         }
 
+        // YTindir: ALAC and Vorbis are no longer audio format choices: a saved one becomes MP3, once
+        if (!sp.getBoolean("audio_format_trim_v1", false)) {
+            sp.edit().apply {
+                if (sp.getString("audio_format", "") in listOf("alac", "vorbis")) putString("audio_format", "mp3")
+                putBoolean("audio_format_trim_v1", true)
+            }.apply()
+        }
+
     }
 
     private fun createNotificationChannels() {

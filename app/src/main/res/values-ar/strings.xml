@@ -718,11 +718,11 @@
     <string name="name_presets">قوالب جاهزة</string>
     <string name="name_example">مثال: %1$s</string>
     <string name="name_sample_title">عنوان الفيديو</string>
-    <string name="audio_from_video_quality">الصوت من مواقع الفيديو فقط</string>
+    <string name="audio_from_video_quality">تنزيل الصوت من مواقع الفيديو فقط</string>
     <string name="audio_from_video_quality_summary">في المواقع التي لا تقدم صوتًا منفصلًا (مثل Rutube) يُؤخذ الصوت من فيديو. الفيديو الصغير يعني تنزيلًا أصغر بكثير</string>
-    <string name="audio_from_video_smallest">أصغر فيديو (144p/240p)</string>
-    <string name="audio_from_video_360">حتى 360p</string>
-    <string name="audio_from_video_best">أفضل فيديو (حتى 1080p)</string>
+    <string name="audio_from_video_smallest">من أصغر فيديو (144p/240p)</string>
+    <string name="audio_from_video_360">من فيديو 360p</string>
+    <string name="audio_from_video_best">من أفضل فيديو (حتى 1080p)</string>
     <string name="low_data_mode">وضع الشبكة الضعيفة</string>
     <string name="low_data_mode_summary">للاتصالات البطيئة جدًا أو المحدودة: تُقرأ الروابط ببيانات أقل (YouTube دون صفحة الويب، صور مصغرة صغيرة) مع وقت ومحاولات أكثر</string>
 </resources>

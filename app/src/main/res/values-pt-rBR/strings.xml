@@ -711,11 +711,11 @@
     <string name="name_presets">Modelos prontos</string>
     <string name="name_example">Exemplo: %1$s</string>
     <string name="name_sample_title">Título do vídeo</string>
-    <string name="audio_from_video_quality">Áudio de sites só com vídeo</string>
+    <string name="audio_from_video_quality">Download de áudio de sites só com vídeo</string>
     <string name="audio_from_video_quality_summary">Em sites sem áudio separado (como o Rutube), o áudio é tirado de um vídeo. Um vídeo pequeno significa um download muito menor</string>
-    <string name="audio_from_video_smallest">Menor vídeo (144p/240p)</string>
-    <string name="audio_from_video_360">Até 360p</string>
-    <string name="audio_from_video_best">Melhor vídeo (até 1080p)</string>
+    <string name="audio_from_video_smallest">Do menor vídeo (144p/240p)</string>
+    <string name="audio_from_video_360">De um vídeo 360p</string>
+    <string name="audio_from_video_best">Do melhor vídeo (até 1080p)</string>
     <string name="low_data_mode">Modo de rede fraca</string>
     <string name="low_data_mode_summary">Para conexões muito lentas ou limitadas: os links são lidos com menos dados (YouTube sem a página web, miniaturas pequenas), com mais tempo e tentativas</string>
 </resources>

@@ -714,11 +714,11 @@
     <string name="name_presets">现成模板</string>
     <string name="name_example">示例：%1$s</string>
     <string name="name_sample_title">视频标题</string>
-    <string name="audio_from_video_quality">仅视频网站的音频</string>
+    <string name="audio_from_video_quality">从仅视频网站下载音频</string>
     <string name="audio_from_video_quality_summary">在没有单独音轨的网站（如 Rutube）上，音频取自视频。小视频意味着下载量少得多</string>
-    <string name="audio_from_video_smallest">最小视频 (144p/240p)</string>
-    <string name="audio_from_video_360">最高 360p</string>
-    <string name="audio_from_video_best">最佳视频（最高 1080p）</string>
+    <string name="audio_from_video_smallest">从最小视频 (144p/240p)</string>
+    <string name="audio_from_video_360">从 360p 视频</string>
+    <string name="audio_from_video_best">从最佳视频（最高 1080p）</string>
     <string name="low_data_mode">弱网模式</string>
     <string name="low_data_mode_summary">适用于极慢或流量受限的网络：以更少的数据读取链接（YouTube 不加载网页、使用小缩略图），并延长等待时间、增加重试次数</string>
 </resources>
