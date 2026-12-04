@@ -833,6 +833,30 @@
         <item>opus</item>
     </string-array>
 
+    <string-array name="h264_conversion">
+        <item>@string/h264_conversion_off</item>
+        <item>@string/h264_conversion_social</item>
+        <item>@string/h264_conversion_all</item>
+    </string-array>
+
+    <string-array name="h264_conversion_values">
+        <item>off</item>
+        <item>social</item>
+        <item>all</item>
+    </string-array>
+
+    <string-array name="social_audio">
+        <item>@string/social_audio_site</item>
+        <item>@string/social_audio_aac</item>
+        <item>@string/social_audio_app</item>
+    </string-array>
+
+    <string-array name="social_audio_values">
+        <item>site</item>
+        <item>aac</item>
+        <item>app</item>
+    </string-array>
+
     <string-array name="audio_from_video_quality">
         <item>@string/audio_from_video_smallest</item>
         <item>@string/audio_from_video_360</item>

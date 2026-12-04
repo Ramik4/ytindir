@@ -815,4 +815,13 @@
     <string name="quick_hint_data_saver">Экономия трафика</string>
     <string name="low_data_mode">Режим слабой сети</string>
     <string name="low_data_mode_summary">Для очень медленного или ограниченного интернета: ссылки читаются с меньшим трафиком (YouTube без веб-страницы, маленькие превью), с большим временем ожидания и числом попыток</string>
+    <string name="h264_conversion">Конвертировать в H.264</string>
+    <string name="h264_conversion_off">Выкл.</string>
+    <string name="h264_conversion_social">Соцсети: лучшее качество, перекодирование на телефоне</string>
+    <string name="h264_conversion_all">Все видео: mp4 с H.264 + AAC</string>
+    <string name="social_audio">Звук Instagram / Facebook</string>
+    <string name="social_audio_site">Звук сайта без изменений</string>
+    <string name="social_audio_aac">Совместимый AAC (из xHE-AAC)</string>
+    <string name="social_audio_app">Качество приложения, совместимый AAC</string>
+    <string name="social_audio_app_note">Нужен аккаунт Instagram в cookies; он может чаще выходить из системы</string>
 </resources>

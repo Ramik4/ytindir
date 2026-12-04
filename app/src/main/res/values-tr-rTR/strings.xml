@@ -802,4 +802,13 @@
     <string name="quick_hint_data_saver">Veri tasarrufu</string>
     <string name="low_data_mode">Zayıf ağ modu</string>
     <string name="low_data_mode_summary">Çok yavaş veya kotalı bağlantılar için: linkler daha az veriyle okunur (YouTube web sayfası olmadan, küçük kapak resimleri), daha uzun beklenir ve daha çok denenir</string>
+    <string name="h264_conversion">H.264\'e dönüştür</string>
+    <string name="h264_conversion_off">Kapalı</string>
+    <string name="h264_conversion_social">Sosyal medya: en iyi kalite, telefonda dönüştürülür</string>
+    <string name="h264_conversion_all">Tüm videolar: H.264 + AAC mp4</string>
+    <string name="social_audio">Instagram / Facebook sesi</string>
+    <string name="social_audio_site">Sitenin sesi, dokunmadan</string>
+    <string name="social_audio_aac">Uyumlu AAC (xHE-AAC dönüştürülür)</string>
+    <string name="social_audio_app">Uygulama kalitesi, uyumlu AAC</string>
+    <string name="social_audio_app_note">Çerezlerde Instagram hesabı gerekir; hesap daha sık çıkış yapabilir</string>
 </resources>

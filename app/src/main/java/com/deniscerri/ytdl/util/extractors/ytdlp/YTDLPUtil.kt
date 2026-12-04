@@ -768,12 +768,21 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
             }
             return
         }
-        // YTindir: VK gives each quality up to four times: an mp4 file (url…, and the same again as cache…),
-        // a video with its audio over HLS (hls-…), and video and audio apart over HLS (hls_fmp4-…) and DASH
-        // (dash_…, the only ones with a size). Only the mp4 files and DASH stay, when the link has DASH
+        // YTindir: VK gives each quality up to four times: an mp4 file (url…, and again as cache…, no size),
+        // a video with a fixed ~130 kbps audio in it over HLS (hls-…), and video and audio apart over HLS
+        // (hls_fmp4-…, the right size) and DASH (dash_…, its size about twice the real one). Videos: the
+        // separate HLS ones, else DASH; audio: DASH, else the HLS audio. Nothing goes when a link has none of
+        // these, so a change on VK's side still leaves a list
         if (site == SocialMediaUtil.Site.VK) {
-            if (formats.any { it.format_id.startsWith("dash") }) {
-                formats.removeAll { it.format_id.startsWith("hls") || it.format_id.startsWith("cache") }
+            val isVideo = { f: Format -> f.vcodec.isNotBlank() && f.vcodec != "none" }
+            val isAudioOnly = { f: Format -> !isVideo(f) && f.acodec.isNotBlank() && f.acodec != "none" }
+            val separate = { f: Format -> f.format_id.startsWith("hls_fmp4") || f.format_id.startsWith("dash") }
+            val videos = formats.filter { isVideo(it) && separate(it) && (it.acodec.isBlank() || it.acodec == "none") }
+            val keepVideos = videos.filter { it.format_id.startsWith("hls_fmp4") }.ifEmpty { videos }
+            val audios = formats.filter { isAudioOnly(it) && separate(it) }
+            val keepAudios = audios.filter { it.format_id.startsWith("dash") }.ifEmpty { audios }
+            if (keepVideos.isNotEmpty() && keepAudios.isNotEmpty()) {
+                formats.retainAll { it in keepVideos || it in keepAudios }
             }
             return
         }
@@ -2007,8 +2016,10 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                         // Instagram: H.264 / 8-bit VP9 first (its app API also has AV1 and HDR VP9)
                         SocialMediaUtil.Site.INSTAGRAM ->
                             formatString = "bv*${SocialMediaUtil.PLAIN_VIDEO_FILTER}+ba/$formatString"
+                        // the separate HLS video first (as the list shows it), with the best audio (DASH first)
                         SocialMediaUtil.Site.VK ->
-                            formatString = "bv*[format_id!^=url][format_id!^=cache]+ba/b[format_id!^=url][format_id!^=cache]/$formatString"
+                            formatString = "bv*[format_id^=hls_fmp4]+ba[format_id^=dash]/bv*[format_id^=hls_fmp4]+ba/" +
+                                "bv*[format_id!^=url][format_id!^=cache]+ba/b[format_id!^=url][format_id!^=cache]/$formatString"
                         else -> {}
                     }
                 }

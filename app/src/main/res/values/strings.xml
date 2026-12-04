@@ -787,4 +787,13 @@
     <string name="quick_hint_data_saver">Data saver</string>
     <string name="low_data_mode">Weak network mode</string>
     <string name="low_data_mode_summary">For very slow or limited connections: links are read with less data (YouTube without its web page, small thumbnails) and are given more time and tries</string>
+    <string name="h264_conversion">Convert to H.264</string>
+    <string name="h264_conversion_off">Off</string>
+    <string name="h264_conversion_social">Social media: best quality, converted on the phone</string>
+    <string name="h264_conversion_all">All videos: mp4 with H.264 + AAC</string>
+    <string name="social_audio">Instagram / Facebook audio</string>
+    <string name="social_audio_site">Website audio as it is</string>
+    <string name="social_audio_aac">Compatible AAC (xHE-AAC converted)</string>
+    <string name="social_audio_app">App quality, compatible AAC</string>
+    <string name="social_audio_app_note">Needs an Instagram account in the cookies, which may get logged out more often</string>
 </resources>
