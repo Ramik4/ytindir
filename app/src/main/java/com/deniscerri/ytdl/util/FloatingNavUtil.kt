@@ -70,12 +70,16 @@ object FloatingNavUtil {
     const val MINIMAL_PREF = "nav_minimal"
 
     fun isMinimal(context: android.content.Context) =
-        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean(MINIMAL_PREF, false)
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean(MINIMAL_PREF, true)
+
+    /** The minimal bar's corners: 30% of its height round (the labelled one stays a full pill) */
+    const val MINIMAL_CORNER_FRACTION = 0.30f
 
     /**
      * The floating nav's two looks, both a compact glass pill only as wide as its items need:
      * - labelled: icons with their names under them, a faint capsule behind the chosen one
-     * - minimal: icons only, a lower bar, the chosen one in a coloured capsule
+     * - minimal: icons only, a thinner bar with 30% round corners, the chosen one on a soft,
+     *   colourless glass pad (the same 30% corners) that fills the middle of its place
      */
     fun applyStyle(nav: BottomNavigationView) {
         val context = nav.context
@@ -83,26 +87,33 @@ object FloatingNavUtil {
         NavbarUtil.init(context)
         val count = NavbarUtil.getNavBarItems(context).count { it.isVisible }.coerceAtLeast(1)
         (nav.layoutParams as? androidx.constraintlayout.widget.ConstraintLayout.LayoutParams)?.let { lp ->
-            lp.height = dp(context, if (minimal) 56 else 60)
+            lp.height = dp(context, if (minimal) 52 else 60)
             lp.matchConstraintMaxWidth = dp(context, (if (minimal) 72 else 88) * count + 16)
             nav.layoutParams = lp
         }
         nav.setPadding(dp(context, 8), 0, dp(context, 8), 0)
+        // Android 11 and older (no glass): the plain background gets the same corners
+        (nav.background as? android.graphics.drawable.GradientDrawable)?.let { bg ->
+            bg.mutate()
+            bg.cornerRadius = if (minimal) dp(context, 52) * MINIMAL_CORNER_FRACTION else dp(context, 100).toFloat()
+        }
         if (minimal) {
             nav.labelVisibilityMode = com.google.android.material.navigation.NavigationBarView.LABEL_VISIBILITY_UNLABELED
             nav.itemIconSize = dp(context, 24)
             // without a label the icon sits in the middle only without a top padding
             nav.setItemPaddingTop(0)
             nav.setItemPaddingBottom(0)
-            nav.itemActiveIndicatorWidth = dp(context, 60)
-            nav.itemActiveIndicatorHeight = dp(context, 40)
-            val container = MaterialColors.getColor(nav, com.google.android.material.R.attr.colorPrimaryContainer)
-            val onContainer = MaterialColors.getColor(nav, com.google.android.material.R.attr.colorOnPrimaryContainer)
+            nav.itemActiveIndicatorWidth = dp(context, 64)
+            nav.itemActiveIndicatorHeight = dp(context, 38)
+            nav.itemActiveIndicatorShapeAppearance = com.google.android.material.shape.ShapeAppearanceModel.builder()
+                .setAllCornerSizes(dp(context, 38) * MINIMAL_CORNER_FRACTION)
+                .build()
             val onSurface = MaterialColors.getColor(nav, com.google.android.material.R.attr.colorOnSurface)
-            nav.itemActiveIndicatorColor = ColorStateList.valueOf(ColorUtils.setAlphaComponent(container, 0xE6))
+            // a light frost on the glass, not a coloured capsule
+            nav.itemActiveIndicatorColor = ColorStateList.valueOf(ColorUtils.setAlphaComponent(onSurface, 0x24))
             nav.itemIconTintList = ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                intArrayOf(onContainer, ColorUtils.setAlphaComponent(onSurface, 0x9E)))
+                intArrayOf(onSurface, ColorUtils.setAlphaComponent(onSurface, 0x99)))
         } else {
             nav.itemIconSize = dp(context, 22)
             nav.setItemPaddingTop(dp(context, 7))

@@ -103,8 +103,9 @@ class GlassNavBackground private constructor(
     }
 
     override fun onBoundsChange(bounds: Rect) {
-        // a full pill whatever the nav's height
-        radius = bounds.height() / 2f
+        // a full pill whatever the nav's height; the minimal bar 30% round
+        radius = if (FloatingNavUtil.isMinimal(host.context)) bounds.height() * FloatingNavUtil.MINIMAL_CORNER_FRACTION
+            else bounds.height() / 2f
         tint.cornerRadius = radius
         tint.bounds = bounds
         shape.set(bounds)

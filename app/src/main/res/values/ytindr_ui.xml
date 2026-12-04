@@ -98,4 +98,20 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">28dp</item>
     </style>
+    <!-- YTindir: the type button on a download card: a soft, colourless dark glass pad over the
+         thumbnail (not a green one), a little smaller, corners 30% round -->
+    <style name="YTindir.CardPad" parent="Widget.Material3.FloatingActionButton.Secondary">
+        <item name="backgroundTint">@color/ytindir_card_pad</item>
+        <item name="tint">@android:color/white</item>
+        <item name="fabCustomSize">48dp</item>
+        <item name="maxImageSize">24dp</item>
+        <item name="borderWidth">0dp</item>
+        <item name="elevation">0dp</item>
+        <item name="rippleColor">#33FFFFFF</item>
+        <item name="shapeAppearanceOverlay">@style/YTindir.Shape.Soft</item>
+    </style>
+    <style name="YTindir.Shape.Soft" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">30%</item>
+    </style>
 </resources>

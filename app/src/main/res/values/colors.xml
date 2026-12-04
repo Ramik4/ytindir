@@ -484,4 +484,6 @@
     <color name="ytindir_no_thumbnail">#FF2E352F</color>
     <!-- YTindir: the lines above and below a choice list that scrolls -->
     <color name="ytindir_dialog_divider">#FFE0E0E0</color>
+    <!-- YTindir: the download card's type button: dark glass over the thumbnail -->
+    <color name="ytindir_card_pad">#66000000</color>
 </resources>

@@ -180,6 +180,11 @@ class App : Application() {
             }.apply()
         }
 
+        // YTindir: the minimal navigation bar is the default look now, once for everyone
+        if (!sp.getBoolean("nav_minimal_default_v1", false)) {
+            sp.edit().putBoolean("nav_minimal", true).putBoolean("nav_minimal_default_v1", true).apply()
+        }
+
         // YTindir: ALAC and Vorbis are no longer audio format choices: a saved one becomes MP3, once
         if (!sp.getBoolean("audio_format_trim_v1", false)) {
             sp.edit().apply {

@@ -161,7 +161,7 @@
             android:title="@string/preferred_home_screen" />
 
         <SwitchPreferenceCompat
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:icon="@drawable/baseline_home_filled_24"
             app:key="nav_minimal"
             app:summary="@string/nav_minimal_summary"
