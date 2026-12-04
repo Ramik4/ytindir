@@ -154,7 +154,7 @@
     <string name="log_downloads_summary">Создавать файл журнала для каждой загрузки</string>
     <string name="cancelled">Отменено</string>
     <string name="enable_mtime">Сохранять дату файла с сайта</string>
-    <string name="enable_mtime_summary">Выкл.: дата файла — день загрузки, поэтому новые загрузки в галерее идут первыми. Вкл.: дата, которую указывает сайт (обычно дата публикации)</string>
+    <string name="enable_mtime_summary">Выкл.: дата загрузки, новые файлы в галерее первыми. Вкл.: дата с сайта (обычно дата публикации)</string>
     <string name="error_restarting_download">Ошибка при возобновлении загрузки</string>
     <string name="preferred_download_type_summary">Вкладка по умолчанию, на которой откроется карточка загрузки</string>
     <string name="all_items_selected">Все элементы выбраны</string>
@@ -814,8 +814,9 @@
     <string name="audio_from_video_best">Из лучшего видео (до 1080p)</string>
     <string name="quick_hint_data_saver">Экономия трафика</string>
     <string name="low_data_mode">Режим слабой сети</string>
-    <string name="low_data_mode_summary">Для очень медленного или ограниченного интернета: ссылки читаются с меньшим трафиком (YouTube без веб-страницы, маленькие превью), с большим временем ожидания и числом попыток</string>
+    <string name="low_data_mode_summary">Для медленного или ограниченного интернета: меньше трафика на чтение ссылок, дольше ожидание и больше попыток</string>
     <string name="h264_conversion">Конвертировать в H.264</string>
+    <string name="h264_conversion_summary">Для старых телефонов, ТВ и редакторов, которые не воспроизводят VP9, AV1 или HEVC</string>
     <string name="h264_conversion_off">Выкл.</string>
     <string name="h264_conversion_social">Соцсети: лучшее качество, перекодирование на телефоне</string>
     <string name="h264_conversion_all">Все видео: mp4 с H.264 + AAC</string>

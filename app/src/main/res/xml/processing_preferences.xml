@@ -268,7 +268,6 @@
             android:entryValues="@array/h264_conversion_values"
             app:icon="@drawable/baseline_video_metadata"
             app:key="h264_conversion"
-            app:useSimpleSummaryProvider="true"
             app:title="@string/h264_conversion" />
 
         <ListPreference

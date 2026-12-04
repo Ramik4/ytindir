@@ -127,7 +127,7 @@
     <string name="please_wait">Please wait</string>
     <string name="remove_search_history">Clear search history</string>
     <string name="enable_mtime">Keep the site\'s file date</string>
-    <string name="enable_mtime_summary">Off: the file\'s date is the day it was downloaded, so new downloads come first in the gallery. On: the date the site gives the file (usually its upload date)</string>
+    <string name="enable_mtime_summary">Off: dated the day it\'s downloaded, newest first in the gallery. On: the site\'s date (usually the upload date)</string>
     <string name="update_formats">Update formats</string>
     <string name="error_updating_formats">Error updating formats!</string>
     <string name="log_downloads">Log downloads</string>
@@ -786,8 +786,9 @@
     <string name="audio_from_video_best">From the best video (up to 1080p)</string>
     <string name="quick_hint_data_saver">Data saver</string>
     <string name="low_data_mode">Weak network mode</string>
-    <string name="low_data_mode_summary">For very slow or limited connections: links are read with less data (YouTube without its web page, small thumbnails) and are given more time and tries</string>
+    <string name="low_data_mode_summary">For slow or limited connections: uses less data to read links, waits longer and tries more often</string>
     <string name="h264_conversion">Convert to H.264</string>
+    <string name="h264_conversion_summary">For older phones, TVs and editors that can\'t play VP9, AV1 or HEVC</string>
     <string name="h264_conversion_off">Off</string>
     <string name="h264_conversion_social">Social media: best quality, converted on the phone</string>
     <string name="h264_conversion_all">All videos: mp4 with H.264 + AAC</string>

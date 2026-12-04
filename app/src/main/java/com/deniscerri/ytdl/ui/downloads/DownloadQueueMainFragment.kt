@@ -47,6 +47,7 @@ class DownloadQueueMainFragment : Fragment(){
     private lateinit var sharedPreferences: SharedPreferences
 
     private var selectedTabIndex = 0
+    private var scheduledCount = 0
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -90,11 +91,12 @@ class DownloadQueueMainFragment : Fragment(){
 
         val fragments = mutableListOf(
             ActiveQueuedDownloadsFragment(),
-            ScheduledDownloadsFragment(),
             // YTindir: the failed ones (what needs looking at) before the cancelled ones
             ErroredDownloadsFragment(),
             CancelledDownloadsFragment(),
-            SavedDownloadsFragment()
+            SavedDownloadsFragment(),
+            // YTindir: scheduling is hidden, so Scheduled is last and only shown when it has something
+            ScheduledDownloadsFragment()
         )
 
         fragmentAdapter = DownloadListFragmentAdapter(
@@ -109,10 +111,14 @@ class DownloadQueueMainFragment : Fragment(){
         TabLayoutMediator(tabLayout, viewPager2) { tab, position ->
             when (position) {
                 0 -> tab.text = getString(R.string.downloading)
-                1 -> tab.text = getString(R.string.scheduled)
-                2 -> tab.text = getString(R.string.errored)
-                3 -> tab.text = getString(R.string.cancelled)
-                4 -> tab.text = getString(R.string.saved)
+                ERRORED_TAB -> tab.text = getString(R.string.errored)
+                CANCELLED_TAB -> tab.text = getString(R.string.cancelled)
+                SAVED_TAB -> tab.text = getString(R.string.saved)
+                SCHEDULED_TAB -> {
+                    tab.text = getString(R.string.scheduled)
+                    // set on the tab itself, so it stays hidden when the tabs are made again
+                    tab.view.visibility = if (scheduledCount > 0) View.VISIBLE else View.GONE
+                }
             }
         }.attach()
 
@@ -128,15 +134,20 @@ class DownloadQueueMainFragment : Fragment(){
             }
         })
 
-        // YTindir: scheduling is hidden, so the Scheduled tab (the second one) is skipped
-        val scheduledTab = 1
-        (tabLayout.getChildAt(0) as? ViewGroup)?.getChildAt(scheduledTab)?.visibility = View.GONE
-        if (selectedTabIndex == scheduledTab) selectedTabIndex = 0
+        // YTindir: the empty Scheduled tab (the last one) can't be swiped to
+        if (selectedTabIndex == SCHEDULED_TAB) selectedTabIndex = 0
+        lifecycleScope.launch {
+            downloadViewModel.scheduledDownloadsCount.collectLatest {
+                scheduledCount = it
+                tabLayout.getTabAt(SCHEDULED_TAB)?.view?.let { v -> v.visibility = if (it > 0) View.VISIBLE else View.GONE }
+                if (it == 0 && viewPager2.currentItem == SCHEDULED_TAB) viewPager2.setCurrentItem(SAVED_TAB, true)
+            }
+        }
 
         viewPager2.registerOnPageChangeCallback(object: ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
-                if (position == scheduledTab) {
-                    viewPager2.setCurrentItem(if (selectedTabIndex < scheduledTab) scheduledTab + 1 else scheduledTab - 1, true)
+                if (position == SCHEDULED_TAB && scheduledCount == 0) {
+                    viewPager2.setCurrentItem(SAVED_TAB, true)
                     return
                 }
                 tabLayout.selectTab(tabLayout.getTabAt(position))
@@ -185,14 +196,14 @@ class DownloadQueueMainFragment : Fragment(){
             }
             lifecycleScope.launch {
                 downloadViewModel.scheduledDownloadsCount.collectLatest {
-                    tabLayout.getTabAt(1)?.apply {
+                    tabLayout.getTabAt(SCHEDULED_TAB)?.apply {
                         createBadge(it)
                     }
                 }
             }
             lifecycleScope.launch {
                 downloadViewModel.cancelledDownloadsCount.collectLatest {
-                    tabLayout.getTabAt(3)?.apply {
+                    tabLayout.getTabAt(CANCELLED_TAB)?.apply {
                         createBadge(it)
                     }
                 }
@@ -207,7 +218,7 @@ class DownloadQueueMainFragment : Fragment(){
             }
             lifecycleScope.launch {
                 downloadViewModel.savedDownloadsCount.collectLatest {
-                    tabLayout.getTabAt(4)?.apply {
+                    tabLayout.getTabAt(SAVED_TAB)?.apply {
                         removeBadge()
                         if (it > 0) createBadge(it)
                     }
@@ -252,6 +263,9 @@ class DownloadQueueMainFragment : Fragment(){
     }
 
     companion object {
-        private const val ERRORED_TAB = 2
+        private const val ERRORED_TAB = 1
+        private const val CANCELLED_TAB = 2
+        private const val SAVED_TAB = 3
+        private const val SCHEDULED_TAB = 4
     }
 }

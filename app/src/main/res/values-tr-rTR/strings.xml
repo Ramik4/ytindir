@@ -108,7 +108,7 @@
     <string name="container">Kapsayıcı</string>
     <string name="terminal">Terminal</string>
     <string name="enable_mtime">Sitedeki dosya tarihini koru</string>
-    <string name="enable_mtime_summary">Kapalı: dosyanın tarihi indirildiği gündür, yeni indirmeler galeride en üstte görünür. Açık: sitenin dosyaya verdiği tarih (genellikle yüklenme tarihi) kullanılır</string>
+    <string name="enable_mtime_summary">Kapalı: indirildiği günün tarihi, galeride yeniler en üstte. Açık: sitedeki tarih (genelde yüklenme tarihi)</string>
     <string name="restart">Yeniden başlat</string>
     <string name="clear_temporary_files_summary">Çöken/hatalı/iptal edilen indirmelerden önbelleğe alınmış dosyaları sil</string>
     <string name="downloads_running_try_later">İndirmeler zaten çalışıyor. Daha sonra tekrar dene</string>
@@ -801,8 +801,9 @@
     <string name="audio_from_video_best">En iyi videodan (1080p\'ye kadar)</string>
     <string name="quick_hint_data_saver">Veri tasarrufu</string>
     <string name="low_data_mode">Zayıf ağ modu</string>
-    <string name="low_data_mode_summary">Çok yavaş veya kotalı bağlantılar için: linkler daha az veriyle okunur (YouTube web sayfası olmadan, küçük kapak resimleri), daha uzun beklenir ve daha çok denenir</string>
+    <string name="low_data_mode_summary">Yavaş veya kotalı bağlantılar için: linkleri daha az veriyle okur, daha uzun bekler ve daha çok dener</string>
     <string name="h264_conversion">H.264\'e dönüştür</string>
+    <string name="h264_conversion_summary">VP9, AV1 veya HEVC oynatamayan eski telefon, TV ve düzenleyiciler için</string>
     <string name="h264_conversion_off">Kapalı</string>
     <string name="h264_conversion_social">Sosyal medya: en iyi kalite, telefonda dönüştürülür</string>
     <string name="h264_conversion_all">Tüm videolar: H.264 + AAC mp4</string>

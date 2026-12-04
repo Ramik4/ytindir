@@ -173,11 +173,18 @@ object ProcessingSettingsModule : SettingModule {
             // YTindir: "Compatible video" and "Convert social videos to H.264" in one choice; the two
             // switches stay as they were stored (downloads and the card read them)
             "h264_conversion" -> {
-                (pref as ListPreference).value = when {
+                val list = pref as ListPreference
+                // the chosen option, and under it what the setting is for
+                fun summaryOf(choice: String): String {
+                    val entry = list.entries[list.findIndexOfValue(choice).coerceAtLeast(0)].toString()
+                    return "$entry\n${context.getString(R.string.h264_conversion_summary)}"
+                }
+                list.value = when {
                     prefs.getBoolean("compatible_video", false) -> "all"
                     prefs.getBoolean("social_h264", false) -> "social"
                     else -> "off"
                 }
+                list.summary = summaryOf(list.value)
                 pref.setOnPreferenceChangeListener { _, newValue ->
                     val choice = newValue as String
                     val wasAll = prefs.getBoolean("compatible_video", false)
@@ -187,6 +194,7 @@ object ProcessingSettingsModule : SettingModule {
                     }
                     // the codec and container settings follow "all", as the old switch did
                     if ((choice == "all") != wasAll) compatibleVideoClicked(context, host, prefs, choice == "all")
+                    list.summary = summaryOf(choice)
                     true
                 }
             }
