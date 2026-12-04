@@ -10,7 +10,7 @@
         android:id="@+id/historyFragment"/>
 
     <item android:title="@string/more"
-        android:icon="@drawable/ic_more"
+        android:icon="@drawable/ic_nav_more"
         android:id="@+id/moreFragment"/>
 
     <item android:title="@string/queue"

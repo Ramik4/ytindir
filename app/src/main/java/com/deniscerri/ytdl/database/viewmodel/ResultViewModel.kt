@@ -157,7 +157,9 @@ class ResultViewModel(private val application: Application) : AndroidViewModel(a
     fun dismissAllUpdates() { availableUpdates.value = emptyList() }
 
     /** Whether the home results come from user queries rather than the home recommendations */
-    private var resultsAreFromQueries = false
+    // YTindir: read by the home screen, which shows "Download all" only for what was searched or pasted
+    var resultsAreFromQueries = false
+        private set
     private var homeRecommendationsJob: Job? = null
 
     private val sharedPreferences: SharedPreferences
