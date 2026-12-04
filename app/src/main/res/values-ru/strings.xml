@@ -812,8 +812,7 @@
     <string name="audio_from_video_smallest">Самое маленькое видео (144p/240p)</string>
     <string name="audio_from_video_360">До 360p</string>
     <string name="audio_from_video_best">Лучшее видео (до 1080p)</string>
-    <string name="quick_smallest_file">Самый маленький файл</string>
-    <string name="quick_smallest_hint">Экономия трафика · низшее качество</string>
+    <string name="quick_hint_data_saver">Экономия трафика</string>
     <string name="low_data_mode">Режим слабой сети</string>
     <string name="low_data_mode_summary">Для очень медленного или ограниченного интернета: ссылки читаются с меньшим трафиком (YouTube без веб-страницы, маленькие превью), с большим временем ожидания и числом попыток</string>
 </resources>

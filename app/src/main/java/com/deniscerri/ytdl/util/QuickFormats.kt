@@ -10,7 +10,7 @@ import com.deniscerri.ytdl.database.models.Format
  *
  * Videos keep the generic "<height>p_ytdlnisgeneric" ids (the resolution cap the rest of the app
  * already knows); their vcodec field says which codec the download looks for:
- * 720p and 1080p in H.264, which plays everywhere, 1440p (2K) and 2160p (4K) in the better of
+ * 360p to 1080p in H.264, which plays everywhere, 1440p (2K) and 2160p (4K) in the better of
  * AV1 and VP9 (YouTube has no H.264 above 1080p). Audio choices extract the stream as Opus, M4A
  * or MP3, and the thumbnail is a download of its own.
  */
@@ -37,7 +37,7 @@ object QuickFormats {
     /** sub folder of the video folder the thumbnails go to */
     const val THUMBNAIL_FOLDER = "Thumbnails"
 
-    private val VIDEO_HEIGHTS = listOf(2160, 1440, 1080, 720)
+    private val VIDEO_HEIGHTS = listOf(2160, 1440, 1080, 720, 480, 360)
     private val GENERIC_HEIGHT = Regex("^(\\d+)p_ytdlnisgeneric$")
     private val NOTE_HEIGHT = Regex("(\\d{3,4})p")
     private val QUALITY_LABEL = Regex("^(\\d{3,4})p(\\d+)?\\b", RegexOption.IGNORE_CASE)
@@ -182,11 +182,10 @@ object QuickFormats {
     fun realVideoChoices(formats: List<Format>): List<Format> {
         val videos = formats.filter { it.isVideo() && !it.format_id.contains("ytdlnisgeneric") }
         val byQuality = videos.groupBy { f -> heightOf(f)?.let { qualityOf(it) } }
-        // 480p only for links without HD, and the qualities below it only for links without 480p either
-        // (as in the "All formats" list), so a low quality video still gets its video choices
+        // down to 360p (480p and 360p for a limited data plan); the qualities below it only for links
+        // without 360p either (as in the "All formats" list), so a low quality video still gets its choices
         val heights = when {
-            byQuality.keys.any { it != null && it >= 720 } -> REAL_HEIGHTS.filter { it >= 720 }
-            byQuality.keys.any { it != null && it >= 480 } -> REAL_HEIGHTS.filter { it >= 480 }
+            byQuality.keys.any { it != null && it >= 360 } -> REAL_HEIGHTS.filter { it >= 360 }
             else -> REAL_HEIGHTS
         }
         return heights.mapNotNull { height -> bestOfQuality(height, byQuality[height].orEmpty()) }
@@ -227,6 +226,9 @@ object QuickFormats {
         return formats.filter { it !in videos || it in keep }
     }
 
+    /** an AAC (M4A) audio stream */
+    fun isAacAudio(format: Format) = format.isAudio() && (format.acodec.startsWith("mp4a") || format.acodec.startsWith("aac"))
+
     /** the link's best Opus and AAC (M4A) audio streams, in that order where they exist */
     fun realAudioChoices(formats: List<Format>, sort: (List<Format>) -> List<Format>): List<Pair<String, Format>> {
         val audio = formats.filter { it.isAudio() && !it.format_id.endsWith("-drc") }
@@ -257,34 +259,6 @@ object QuickFormats {
         return picked.copy(format = aac)
     }
 
-    // ---- the smallest file (data saver): yt-dlp's "worst" for video, "wa" for audio ----
-
-    const val SMALLEST_VIDEO = "worst"
-    const val SMALLEST_AUDIO = "wa"
-
-    /** a choice of the quick list's "Smallest file" row */
-    fun isSmallest(format: Format?) = format?.format_id == SMALLEST_VIDEO || format?.format_id == SMALLEST_AUDIO
-
-    private fun smallestOf(formats: List<Format>): Format? =
-        formats.minWithOrNull(compareBy<Format> { if (it.tbrValue() > 0) it.tbrValue() else Float.MAX_VALUE }
-            .thenBy { if (it.filesize > 0) it.filesize else Long.MAX_VALUE })
-
-    /** the link's video stream yt-dlp takes for "worst" (the lowest bitrate), null before the formats were read */
-    fun smallestVideo(formats: List<Format>): Format? =
-        smallestOf(formats.filter { it.isVideo() && !it.format_id.contains("ytdlnisgeneric") })
-
-    /** the link's lowest bitrate audio stream */
-    fun smallestAudio(formats: List<Format>): Format? = smallestOf(formats.filter { it.isAudio() })
-
-    /** "~" sizes of the smallest video with its audio (when the video has none in it) and of the smallest audio */
-    fun smallestVideoSize(formats: List<Format>): Long? {
-        val video = smallestVideo(formats)?.takeIf { it.filesize > 0 } ?: return null
-        val hasAudio = video.acodec.isNotBlank() && video.acodec != "none"
-        if (hasAudio) return video.filesize
-        val audio = smallestAudio(formats)?.filesize?.takeIf { it > 0 } ?: return null
-        return video.filesize + audio
-    }
-
     /** the quality a real video choice stands for (1080 for a 1920x1072 stream) */
     fun qualityHeight(format: Format): Int? = heightOf(format)?.let { qualityOf(it) ?: it }
 
@@ -292,15 +266,15 @@ object QuickFormats {
     private val MEDIUM_NOTE = Regex("[,\\s]*\\bmedium\\b", RegexOption.IGNORE_CASE)
 
     /**
-     * The "All formats" list without the poor ones: low quality audio and videos below 480p,
+     * The "All formats" list without the poor ones: low quality audio and videos below 360p,
      * as long as the link has better ones (a link with nothing else keeps them).
      */
     fun withoutLowQualities(formats: List<Format>): List<Format> {
         // low quality, and YouTube's DRC copies (the same audio with its loudness evened out)
         val lowAudio: (Format) -> Boolean = { it.isAudio() && (LOW_AUDIO_NOTE.containsMatchIn(it.format_note) || isDrc(it)) }
-        val lowVideo: (Format) -> Boolean = { f -> f.isVideo() && (heightOf(f)?.let { it < 480 } ?: false) }
+        val lowVideo: (Format) -> Boolean = { f -> f.isVideo() && (heightOf(f)?.let { it < 360 } ?: false) }
         val keepLowAudio = formats.none { it.isAudio() && !lowAudio(it) }
-        val keepLowVideo = formats.none { it.isVideo() && (heightOf(it)?.let { h -> h >= 480 } ?: false) }
+        val keepLowVideo = formats.none { it.isVideo() && (heightOf(it)?.let { h -> h >= 360 } ?: false) }
         return formats.filter { f -> !(lowAudio(f) && !keepLowAudio) && !(lowVideo(f) && !keepLowVideo) }
     }
 
@@ -348,7 +322,8 @@ object QuickFormats {
         height >= 2160 -> R.string.quick_hint_best_quality
         height >= 1440 -> R.string.quick_hint_better_quality
         height >= 1080 -> R.string.quick_hint_recommended
-        else -> R.string.quick_hint_smaller_file
+        height >= 480 -> R.string.quick_hint_smaller_file
+        else -> R.string.quick_hint_data_saver
     }
 
     fun fps(format: Format): Int? = format.fpsValue().toInt().takeIf { it > 0 }

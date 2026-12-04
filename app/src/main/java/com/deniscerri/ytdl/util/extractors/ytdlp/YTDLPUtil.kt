@@ -768,6 +768,15 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
             }
             return
         }
+        // YTindir: VK gives each quality up to four times: an mp4 file (url…, and the same again as cache…),
+        // a video with its audio over HLS (hls-…), and video and audio apart over HLS (hls_fmp4-…) and DASH
+        // (dash_…, the only ones with a size). Only the mp4 files and DASH stay, when the link has DASH
+        if (site == SocialMediaUtil.Site.VK) {
+            if (formats.any { it.format_id.startsWith("dash") }) {
+                formats.removeAll { it.format_id.startsWith("hls") || it.format_id.startsWith("cache") }
+            }
+            return
+        }
         if (site != SocialMediaUtil.Site.TIKTOK) return
         // (a list yt-dlp couldn't read at all, TikTok's HTTP 403, still gets the original)
         if (formats.isNotEmpty() && formats.none { it.vcodec.isNotBlank() && it.vcodec != "none" }) return
