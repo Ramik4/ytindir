@@ -802,4 +802,7 @@
     <string name="filename_cleanup_off">As they are</string>
     <string name="filename_cleanup_clean">Clean: no | / : , … or emojis (recommended)</string>
     <string name="filename_cleanup_ascii">Latin letters only, no spaces (ASCII)</string>
+    <string name="reset_to_defaults">Restore default settings</string>
+    <string name="reset_to_defaults_summary">Every setting goes back to how a new install starts</string>
+    <string name="reset_to_defaults_confirm">All settings will go back to their defaults. Folders, your own name templates and yt-dlp sources are kept. Continue?</string>
 </resources>

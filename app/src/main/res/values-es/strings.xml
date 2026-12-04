@@ -809,4 +809,7 @@
     <string name="filename_cleanup_off">Tal cual</string>
     <string name="filename_cleanup_clean">Limpios: sin | / : , … ni emojis (recomendado)</string>
     <string name="filename_cleanup_ascii">Solo letras latinas, sin espacios (ASCII)</string>
+    <string name="reset_to_defaults">Restablecer ajustes predeterminados</string>
+    <string name="reset_to_defaults_summary">Todos los ajustes vuelven a como empieza una instalación nueva</string>
+    <string name="reset_to_defaults_confirm">Todos los ajustes volverán a sus valores predeterminados. Se conservan las carpetas, tus plantillas de nombre y las fuentes de yt-dlp. ¿Continuar?</string>
 </resources>

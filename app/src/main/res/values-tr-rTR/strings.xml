@@ -817,4 +817,7 @@
     <string name="filename_cleanup_off">Olduğu gibi</string>
     <string name="filename_cleanup_clean">Temiz: | / : , … ve emoji olmadan (önerilen)</string>
     <string name="filename_cleanup_ascii">Yalnızca Latin harfleri, boşluksuz (ASCII)</string>
+    <string name="reset_to_defaults">Varsayılan ayarlara dön</string>
+    <string name="reset_to_defaults_summary">Tüm ayarlar yeni kurulumdaki haline döner</string>
+    <string name="reset_to_defaults_confirm">Tüm ayarlar varsayılanlarına dönecek. Klasörler, kendi ad şablonların ve yt-dlp kaynakların korunur. Devam edilsin mi?</string>
 </resources>

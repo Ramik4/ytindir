@@ -2,6 +2,7 @@ package com.deniscerri.ytdl
 
 import android.app.Application
 import android.content.Intent
+import android.content.Context
 import android.os.Build
 import android.os.Looper
 import android.webkit.WebView
@@ -130,39 +131,7 @@ class App : Application() {
         val SPL = 1
         val sp = PreferenceManager.getDefaultSharedPreferences(this)
         if (sp.getInt("spl", 0) != SPL) {
-            PreferenceManager.setDefaultValues(this, R.xml.root_preferences, true)
-            PreferenceManager.setDefaultValues(this, R.xml.downloading_preferences, true)
-            PreferenceManager.setDefaultValues(this, R.xml.general_preferences, true)
-            PreferenceManager.setDefaultValues(this, R.xml.processing_preferences, true)
-            PreferenceManager.setDefaultValues(this, R.xml.folders_preference, true)
-            PreferenceManager.setDefaultValues(this, R.xml.updating_preferences, true)
-            PreferenceManager.setDefaultValues(this, R.xml.ytdlp_update_preferences, true)
-            PreferenceManager.setDefaultValues(this, R.xml.app_update_preferences, true)
-            PreferenceManager.setDefaultValues(this, R.xml.advanced_preferences, true)
-            // YTindir: recommended defaults for new installs (existing settings are never touched)
-            sp.edit()
-                .putString("ytdlnis_theme", "Dark")
-                .putString("audio_format", "mp3")
-                .putString("audio_codec", "opus")
-                .putString("audio_bitrate", "192k")
-                .putString("video_format", "mp4")
-                .putString("video_codec", "avc|h264")
-                .putString("video_quality", "1080p_ytdlnisgeneric")
-                .putString("file_name_template", "%(title)s")
-                .putString("file_name_template_audio", "%(title)s")
-                .putString("navigation_bar", "0,3,1,2")
-                .putString("ytdlp_source", "nightly")
-                .putBoolean("use_cookies", true)
-                .putBoolean("embed_metadata", true)
-                .putBoolean("embed_thumbnail", true)
-                .putBoolean("crop_thumbnail", false)
-                .putBoolean("metered_networks", true)
-                .putBoolean("check_clipboard_home", true)
-                .putBoolean("automatic_backup", true)
-                .putBoolean("auto_update_ytdlp", true)
-                .putBoolean("update_app", true)
-                .putBoolean("ytindir_media_defaults_v1", true)
-                .apply()
+            applyDefaults(this)
             sp.edit().putInt("spl", SPL).apply()
         }
 
@@ -209,5 +178,76 @@ class App : Application() {
         lateinit var instance: App
         /** The WebView data directory suffix of this process, null for the default one. */
         var webViewDataSuffix: String? = null
+
+        /** YTindir: the settings of a new install: the defaults of every settings screen, then our own */
+        fun applyDefaults(context: Context) {
+            val sp = PreferenceManager.getDefaultSharedPreferences(context)
+            PreferenceManager.setDefaultValues(context, R.xml.root_preferences, true)
+            PreferenceManager.setDefaultValues(context, R.xml.downloading_preferences, true)
+            PreferenceManager.setDefaultValues(context, R.xml.general_preferences, true)
+            PreferenceManager.setDefaultValues(context, R.xml.processing_preferences, true)
+            PreferenceManager.setDefaultValues(context, R.xml.folders_preference, true)
+            PreferenceManager.setDefaultValues(context, R.xml.updating_preferences, true)
+            PreferenceManager.setDefaultValues(context, R.xml.ytdlp_update_preferences, true)
+            PreferenceManager.setDefaultValues(context, R.xml.app_update_preferences, true)
+            PreferenceManager.setDefaultValues(context, R.xml.advanced_preferences, true)
+            // YTindir: recommended defaults for new installs (existing settings are never touched)
+            sp.edit()
+                .putString("ytdlnis_theme", "Dark")
+                .putString("audio_format", "mp3")
+                .putString("audio_codec", "opus")
+                .putString("audio_bitrate", "192k")
+                .putString("video_format", "mp4")
+                .putString("video_codec", "avc|h264")
+                .putString("video_quality", "1080p_ytdlnisgeneric")
+                .putString("file_name_template", "%(title)s")
+                .putString("file_name_template_audio", "%(title)s")
+                .putString("navigation_bar", "0,3,1,2")
+                .putString("ytdlp_source", "nightly")
+                .putBoolean("use_cookies", true)
+                .putBoolean("embed_metadata", true)
+                .putBoolean("embed_thumbnail", true)
+                .putBoolean("crop_thumbnail", false)
+                .putBoolean("metered_networks", true)
+                .putBoolean("check_clipboard_home", true)
+                .putBoolean("automatic_backup", true)
+                .putBoolean("auto_update_ytdlp", true)
+                .putBoolean("update_app", true)
+                .putBoolean("ytindir_media_defaults_v1", true)
+                .apply()
+        }
+
+        /**
+         * YTindir: Settings → Backup and restore → Restore default settings. Every setting goes back to
+         * what a new install has; folders, versions of the downloaded tools, the user's own name
+         * templates and yt-dlp sources, and one-time steps already done are kept
+         */
+        fun resetToDefaults(context: Context) {
+            val sp = PreferenceManager.getDefaultSharedPreferences(context)
+            val keepKeys = setOf(
+                "music_path", "video_path", "image_path", "command_path", "cache_path", "backup_path",
+                "version", "ytdl-version", "dlpVersionName", "galleryDlVersion", "gallery_dl_last_update_check",
+                "welcome_completed", "spl", "filename_templates", "custom_ytdlp_sources",
+                "skip_reminding_package_update", "skip_updates", "instagram_stale_session"
+            )
+            val kept = sp.all.filterKeys { key ->
+                key in keepKeys || key.endsWith("_v1") || key.endsWith("_ver") || key.endsWith("_migrated") || key.endsWith("_reset")
+            }
+            sp.edit().apply {
+                clear()
+                kept.forEach { (key, value) ->
+                    @Suppress("UNCHECKED_CAST")
+                    when (value) {
+                        is String -> putString(key, value)
+                        is Boolean -> putBoolean(key, value)
+                        is Int -> putInt(key, value)
+                        is Long -> putLong(key, value)
+                        is Float -> putFloat(key, value)
+                        is Set<*> -> putStringSet(key, value as Set<String>)
+                    }
+                }
+            }.commit()
+            applyDefaults(context)
+        }
     }
 }

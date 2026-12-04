@@ -814,4 +814,7 @@
     <plurals name="queue_items"><item quantity="one">%d item</item><item quantity="other">%d itens</item></plurals>
     <plurals name="updates_available_summary"><item quantity="one">%d atualização disponível</item><item quantity="other">%d atualizações disponíveis</item></plurals>
     <plurals name="result_views"><item quantity="one">%s visualização</item><item quantity="other">%s visualizações</item></plurals>
+    <string name="reset_to_defaults">Restaurar configurações padrão</string>
+    <string name="reset_to_defaults_summary">Todas as configurações voltam a como começa uma instalação nova</string>
+    <string name="reset_to_defaults_confirm">Todas as configurações voltarão ao padrão. As pastas, seus modelos de nome e as fontes do yt-dlp são mantidos. Continuar?</string>
 </resources>

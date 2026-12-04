@@ -832,4 +832,7 @@
     <string name="filename_cleanup_ascii">Только латиница, без пробелов (ASCII)</string>
     <string name="hint_instagram_login">Instagram не показал эту публикацию без входа. Войдите в Instagram в разделе Ещё → Cookies, включите cookies и попробуйте снова.</string>
     <string name="hint_reddit_login">Reddit теперь показывает публикации только вошедшим пользователям. Войдите в Reddit в разделе Ещё → Cookies и включите cookies.</string>
+    <string name="reset_to_defaults">Сбросить настройки</string>
+    <string name="reset_to_defaults_summary">Все настройки вернутся к значениям новой установки</string>
+    <string name="reset_to_defaults_confirm">Все настройки вернутся к значениям по умолчанию. Папки, ваши шаблоны имён и источники yt-dlp сохранятся. Продолжить?</string>
 </resources>

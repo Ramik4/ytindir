@@ -85,39 +85,45 @@ class QuickFormatBottomSheetDialog : BottomSheetDialogFragment() {
     }
 
     /**
-     * YTindir: in the dark theme the list is on YouTube's own near-black (#0F0F0F), corners kept. The
-     * colour goes into the sheet's shape itself (a tint on the view was not drawn), and again after
-     * every layout, as the sheet's behaviour sets its background when it is first laid out
+     * YTindir: in the dark theme the list is on YouTube's own near-black (#0F0F0F). The list's own view
+     * gets the colour with the sheet's rounded top corners (the sheet's background is drawn by its
+     * behaviour, which a tint or fill set from here did not reach), and the sheet under it the same
+     * colour, for the space under the buttons
      */
+    private fun isDark(view: View): Boolean =
+        !MaterialColors.isColorLight(MaterialColors.getColor(view, com.google.android.material.R.attr.colorSurface))
+
     private fun paintSheet() {
-        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
-        if (!night) return
-        val sheet = dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+        val content = view ?: return
+        if (!isDark(content)) return
         val black = android.graphics.Color.parseColor("#0F0F0F")
+        val radius = 28f * resources.displayMetrics.density
+        content.background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(black)
+            cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+        }
+        val sheet = dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
         val paint = {
-            sheet.backgroundTintList = null
             when (val bg = sheet.background) {
                 is com.google.android.material.shape.MaterialShapeDrawable -> {
-                    // no elevation overlay or tint over it, just the colour
                     bg.elevation = 0f
-                    bg.setTintList(null)
                     bg.fillColor = android.content.res.ColorStateList.valueOf(black)
                 }
-                null -> sheet.setBackgroundColor(black)
+                null -> Unit
                 else -> bg.mutate().setTint(black)
             }
+            sheet.backgroundTintList = android.content.res.ColorStateList.valueOf(black)
         }
         paint()
         if (sheet.getTag(R.id.ytindr_sheet_painted) != true) {
             sheet.setTag(R.id.ytindr_sheet_painted, true)
             sheet.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> paint() }
         }
-        sheet.post { paint() }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        paintSheet()
         // recreated without the card (e.g. after the process was killed): nothing to pick for
         if (itemProvider?.invoke() == null) {
             dismissAllowingStateLoss()

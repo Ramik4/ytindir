@@ -13,6 +13,12 @@
         app:key="restore"
         app:title="@string/restore"/>
 
+    <Preference
+        app:icon="@drawable/baseline_reset_tv_24"
+        app:key="reset_to_defaults"
+        app:summary="@string/reset_to_defaults_summary"
+        app:title="@string/reset_to_defaults" />
+
     <SwitchPreferenceCompat
         android:widgetLayout="@layout/preferece_material_switch"
         app:defaultValue="true"
