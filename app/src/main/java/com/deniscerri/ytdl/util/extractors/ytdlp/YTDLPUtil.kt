@@ -1377,7 +1377,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                 request.addOption("--no-part")
             }
 
-            if (sharedPreferences.getBoolean("trim_filenames", true)) {
+            if (sharedPreferences.getBoolean("trim_filenames", false)) {
                 request.addOption("--trim-filenames",  254 - downDir.absolutePath.length)
             }
 
@@ -1624,7 +1624,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                         metadataCommands.addOption("--embed-metadata")
 
                         val emptyAuthor = downloadItem.author.isEmpty()
-                        val usePlaylistMetadata = sharedPreferences.getBoolean("playlist_as_album", true)
+                        val usePlaylistMetadata = sharedPreferences.getBoolean("playlist_as_album", false)
 
                         if (emptyAuthor) {
                             if (usePlaylistMetadata) {

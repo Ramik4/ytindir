@@ -33,7 +33,7 @@ object GalleryDlUtil {
         format_note = "gallery-dl"
     )
 
-    fun defaultFormat(preferences: SharedPreferences) = imageFormat(preferences.getBoolean(INCLUDE_VIDEOS_KEY, false))
+    fun defaultFormat(preferences: SharedPreferences) = imageFormat(preferences.getBoolean(INCLUDE_VIDEOS_KEY, true))
 
     fun includesVideos(format: Format) = format.format_id == FORMAT_WITH_VIDEOS
 

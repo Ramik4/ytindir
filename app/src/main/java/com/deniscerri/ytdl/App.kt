@@ -153,12 +153,9 @@ class App : Application() {
                 .putString("navigation_bar", "0,3,1,2")
                 .putString("ytdlp_source", "nightly")
                 .putBoolean("use_cookies", true)
-                .putBoolean("embed_lyrics", true)
                 .putBoolean("embed_metadata", true)
                 .putBoolean("embed_thumbnail", true)
                 .putBoolean("crop_thumbnail", false)
-                .putBoolean("force_keyframes", true)
-                .putBoolean("remember_download_type", true)
                 .putBoolean("metered_networks", true)
                 .putBoolean("check_clipboard_home", true)
                 .putBoolean("automatic_backup", true)
@@ -180,10 +177,8 @@ class App : Application() {
             }.apply()
         }
 
-        // YTindir: the minimal navigation bar is the default look now, once for everyone
-        if (!sp.getBoolean("nav_minimal_default_v1", false)) {
-            sp.edit().putBoolean("nav_minimal", true).putBoolean("nav_minimal_default_v1", true).apply()
-        }
+        // YTindir: the labelled navigation bar is the default look again; the minimal one is a choice in
+        // Settings → General (test builds switched everyone to the minimal one once, it is not undone)
 
         // YTindir: ALAC and Vorbis are no longer audio format choices: a saved one becomes MP3, once
         if (!sp.getBoolean("audio_format_trim_v1", false)) {

@@ -70,7 +70,7 @@ object FloatingNavUtil {
     const val MINIMAL_PREF = "nav_minimal"
 
     fun isMinimal(context: android.content.Context) =
-        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean(MINIMAL_PREF, true)
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean(MINIMAL_PREF, false)
 
     /** The bar's corners, and those of the pad behind the chosen item: 30% of their height round */
     const val CORNER_FRACTION = 0.30f

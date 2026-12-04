@@ -100,7 +100,7 @@
 
     <SwitchPreferenceCompat
         android:widgetLayout="@layout/preferece_material_switch"
-        app:defaultValue="true"
+        app:defaultValue="false"
         app:icon="@drawable/ic_cut"
         app:key="trim_filenames"
         app:title="@string/trim_filenames" />

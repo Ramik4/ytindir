@@ -11,6 +11,7 @@
     <color name="ytindr_nav_edge_top">#E6FFFFFF</color>
     <color name="ytindr_nav_edge_bottom">#1F000000</color>
     <item name="ytindr_nav_padded" type="id"/>
+    <item name="ytindr_sheet_painted" type="id"/>
     <!-- YTindir: the bottom nav's chosen item: a faint neutral capsule, no green -->
     <color name="ytindr_nav_indicator">#0F000000</color>
     <style name="YTindir.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">

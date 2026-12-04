@@ -78,7 +78,7 @@
         <ListPreference
             android:icon="@drawable/baseline_recommend_24"
             android:key="recommendations_home"
-            android:defaultValue=""
+            android:defaultValue="newpipe"
             android:entries="@array/video_recommendations"
             android:entryValues="@array/video_recommnedations_values"
             app:summary="@string/video_recommendations_summary"
@@ -129,7 +129,7 @@
 
     <PreferenceCategory android:title="@string/misc">
         <ListPreference
-            android:defaultValue="share"
+            android:defaultValue="open"
             android:entries="@array/history_quick_action_entries"
             android:entryValues="@array/history_quick_action_values"
             app:icon="@drawable/ic_edit"
@@ -161,7 +161,7 @@
             android:title="@string/preferred_home_screen" />
 
         <SwitchPreferenceCompat
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:icon="@drawable/baseline_home_filled_24"
             app:key="nav_minimal"
             app:summary="@string/nav_minimal_summary"
@@ -196,7 +196,7 @@
 
         <SwitchPreferenceCompat
             android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="false"
+            app:defaultValue="true"
             android:icon="@drawable/ic_search_accent"
             android:key="search_suggestions"
             app:summary="@string/search_suggestions_summary"
