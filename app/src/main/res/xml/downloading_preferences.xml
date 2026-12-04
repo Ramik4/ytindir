@@ -137,6 +137,14 @@
             app:summary="@string/buffer_size_summary"
             app:title="@string/buffer_size" />
 
+        <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preferece_material_switch"
+            app:defaultValue="false"
+            android:icon="@drawable/ic_clock"
+            app:key="low_data_mode"
+            app:summary="@string/low_data_mode_summary"
+            app:title="@string/low_data_mode" />
+
         <EditTextPreference
         app:isPreferenceVisible="false"
             android:icon="@drawable/ic_clock"

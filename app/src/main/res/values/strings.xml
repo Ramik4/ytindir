@@ -786,4 +786,6 @@
     <string name="audio_from_video_best">Best video (up to 1080p)</string>
     <string name="quick_smallest_file">Smallest file</string>
     <string name="quick_smallest_hint">Data saver · lowest quality</string>
+    <string name="low_data_mode">Weak network mode</string>
+    <string name="low_data_mode_summary">For very slow or limited connections: links are read with less data (YouTube without its web page, small thumbnails) and are given more time and tries</string>
 </resources>

@@ -708,4 +708,6 @@
     <string name="audio_from_video_smallest">가장 작은 동영상 (144p/240p)</string>
     <string name="audio_from_video_360">360p까지</string>
     <string name="audio_from_video_best">최고 화질 동영상 (1080p까지)</string>
+    <string name="low_data_mode">약한 네트워크 모드</string>
+    <string name="low_data_mode_summary">매우 느리거나 제한된 연결용: 적은 데이터로 링크를 읽고(YouTube 웹페이지 생략, 작은 썸네일) 더 오래 기다리고 더 많이 재시도합니다</string>
 </resources>

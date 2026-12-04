@@ -719,4 +719,6 @@
     <string name="audio_from_video_smallest">最小视频 (144p/240p)</string>
     <string name="audio_from_video_360">最高 360p</string>
     <string name="audio_from_video_best">最佳视频（最高 1080p）</string>
+    <string name="low_data_mode">弱网模式</string>
+    <string name="low_data_mode_summary">适用于极慢或流量受限的网络：以更少的数据读取链接（YouTube 不加载网页、使用小缩略图），并延长等待时间、增加重试次数</string>
 </resources>

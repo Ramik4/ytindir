@@ -716,4 +716,6 @@
     <string name="audio_from_video_smallest">Menor vídeo (144p/240p)</string>
     <string name="audio_from_video_360">Até 360p</string>
     <string name="audio_from_video_best">Melhor vídeo (até 1080p)</string>
+    <string name="low_data_mode">Modo de rede fraca</string>
+    <string name="low_data_mode_summary">Para conexões muito lentas ou limitadas: os links são lidos com menos dados (YouTube sem a página web, miniaturas pequenas), com mais tempo e tentativas</string>
 </resources>

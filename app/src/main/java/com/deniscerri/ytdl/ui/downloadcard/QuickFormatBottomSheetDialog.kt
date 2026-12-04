@@ -261,7 +261,8 @@ class QuickFormatBottomSheetDialog : BottomSheetDialogFragment() {
             dismiss()
         }
         thumbnailRow.tag = THUMBNAIL_ROW
-        if (item.url.isYoutubeURL()) {
+        // (not in the weak network mode: one request less while the link is read)
+        if (item.url.isYoutubeURL() && !preferences.getBoolean("low_data_mode", false)) {
             // the real size of YouTube's JPG, without the approximate sign (read once, the list is drawn again
             // as the link's data arrives)
             if (thumbnailBytes > 0) {

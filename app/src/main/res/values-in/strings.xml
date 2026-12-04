@@ -719,4 +719,6 @@
     <string name="audio_from_video_smallest">Video terkecil (144p/240p)</string>
     <string name="audio_from_video_360">Hingga 360p</string>
     <string name="audio_from_video_best">Video terbaik (hingga 1080p)</string>
+    <string name="low_data_mode">Mode jaringan lemah</string>
+    <string name="low_data_mode_summary">Untuk koneksi sangat lambat atau terbatas: tautan dibaca dengan data lebih sedikit (YouTube tanpa halaman web, thumbnail kecil), dengan waktu dan percobaan lebih banyak</string>
 </resources>

@@ -73,7 +73,15 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         addOption("--quiet")
         addOption("--ignore-errors")
         addOption("--no-warnings")
-        addOption("-R", "1")
+        // YTindir: the weak network mode tries a stalled request again 5 times, waiting longer each time
+        // (1, 2, 4... up to 10 s), instead of once
+        val lowData = isLowDataMode()
+        addOption("-R", if (lowData) "5" else "1")
+        if (lowData) {
+            addOption("--extractor-retries", "5")
+            addOption("--retry-sleep", "http:exp=1:10")
+            addOption("--retry-sleep", "extractor:exp=1:10")
+        }
 
         val compatOptions = mutableListOf("manifest-filesize-approx")
         if (url?.isYoutubeURL() == true) {
@@ -83,7 +91,9 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
 
         // YTindir: 15 seconds (was 5): on a slow network a request that stalled for 5 seconds was dropped and
         // started again from nothing, so reading a link took longer or failed (yt-dlp's own default is 20)
+        // (the weak network mode waits at least 30 seconds for a request that sends nothing)
         val socketTimeout = sharedPreferences.getString("socket_timeout", "15")!!.ifEmpty { "15" }
+            .let { if (lowData) maxOf(it.toIntOrNull() ?: 15, 30).toString() else it }
         addOption("--socket-timeout", socketTimeout)
 
         if (sharedPreferences.getBoolean("force_ipv4", false)){
@@ -321,6 +331,15 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
             if (finalResults.isEmpty()) {
                 retryInstagramWithoutCookies(query, { getFromYTDL(query, singleItem, resultsGenerated) }, { it.isNotEmpty() })
                     ?.let { return it }
+            }
+            // YTindir: weak network mode: YouTube did not answer without its watch page, read the link the usual way
+            if (finalResults.isEmpty() && skipYoutubeWebpage && isLowDataMode() && (query.isYoutubeURL() || !query.contains("http"))) {
+                skipYoutubeWebpage = false
+                try {
+                    return getFromYTDL(query, singleItem, resultsGenerated)
+                } finally {
+                    skipYoutubeWebpage = true
+                }
             }
             // YTindir: TikTok sometimes answers yt-dlp with "HTTP Error 403"; tikwm.com still knows
             // the post, and its original is what gets downloaded anyway
@@ -1013,8 +1032,20 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
     }
 
 
+    /** YTindir: the "weak network" setting: less data and more patience while a link is read */
+    private fun isLowDataMode() = sharedPreferences.getBoolean("low_data_mode", false)
+
+    // YTindir: off for one more try when a link failed with the watch page skipped
+    private var skipYoutubeWebpage = true
+
     private fun YTDLRequest.setYoutubeExtractorArgs(url: String?) {
         val extractorArgs = mutableListOf<String>()
+        // YTindir: weak network mode: YouTube's watch page (about 1 MB) and its "next" data (likes, chapter
+        // markers; chapters in the description still count) are not downloaded, the video is read from the
+        // player's answers alone. Not with cookies: a logged-in account needs the page's settings
+        if (isLowDataMode() && skipYoutubeWebpage && !sharedPreferences.getBoolean("use_cookies", false)) {
+            extractorArgs.add("player_skip=webpage,initial_data")
+        }
         val playerClients = mutableSetOf<String>()
         val poTokens = mutableListOf<String>()
 

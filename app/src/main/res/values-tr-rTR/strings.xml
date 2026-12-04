@@ -801,4 +801,6 @@
     <string name="audio_from_video_best">En iyi video (1080p\'ye kadar)</string>
     <string name="quick_smallest_file">En küçük dosya</string>
     <string name="quick_smallest_hint">Veri tasarrufu · en düşük kalite</string>
+    <string name="low_data_mode">Zayıf ağ modu</string>
+    <string name="low_data_mode_summary">Çok yavaş veya kotalı bağlantılar için: linkler daha az veriyle okunur (YouTube web sayfası olmadan, küçük kapak resimleri), daha uzun beklenir ve daha çok denenir</string>
 </resources>
