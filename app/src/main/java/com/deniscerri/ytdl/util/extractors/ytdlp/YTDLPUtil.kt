@@ -1327,7 +1327,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         // only answer requests for a part of the file (Range), so its files are downloaded 10 MB at a time
         if (shortLivedLinksRegex.containsMatchIn(downloadItem.url)) request.addOption("--http-chunk-size", "10M")
 
-        if (sharedPreferences.getBoolean("restrict_filenames", true)) request.addOption("--restrict-filenames")
+        if (sharedPreferences.getBoolean("restrict_filenames", false)) request.addOption("--restrict-filenames")
         if (sharedPreferences.getBoolean("force_ipv4", false)){
             request.addOption("-4")
         }

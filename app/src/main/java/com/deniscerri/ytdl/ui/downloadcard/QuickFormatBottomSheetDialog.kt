@@ -81,6 +81,13 @@ class QuickFormatBottomSheetDialog : BottomSheetDialogFragment() {
             skipCollapsed = true
             state = BottomSheetBehavior.STATE_EXPANDED
         }
+        // YTindir: in the dark theme the list is on YouTube's own near-black (#0F0F0F), corners kept
+        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        if (night) {
+            dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#0F0F0F"))
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

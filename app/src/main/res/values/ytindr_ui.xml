@@ -50,16 +50,16 @@
     </style>
     <!-- YTindir: alt menü etiketleri kapsülün içinde kalsın -->
     <style name="YTindir.NavLabel" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:textSize">12sp</item>
+        <item name="android:textSize">11sp</item>
         <item name="android:maxLines">1</item>
-        <item name="android:letterSpacing">0.02</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="fontFamily">@font/oswald_light</item>
+        <item name="android:fontFamily">@font/oswald_light</item>
+    </style>
+    <!-- the chosen item only a step heavier (Oswald Regular), not bold -->
+    <style name="YTindir.NavLabel.Active">
         <item name="fontFamily">@font/oswald_regular</item>
         <item name="android:fontFamily">@font/oswald_regular</item>
-    </style>
-    <!-- the chosen item a step heavier (Oswald Medium), not a synthetic bold -->
-    <style name="YTindir.NavLabel.Active">
-        <item name="fontFamily">@font/oswald_medium</item>
-        <item name="android:fontFamily">@font/oswald_medium</item>
     </style>
     <style name="YTindir.Shape.Field" parent="">
         <item name="cornerFamily">rounded</item>

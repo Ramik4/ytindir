@@ -105,21 +105,15 @@
         app:key="trim_filenames"
         app:title="@string/trim_filenames" />
 
-    <SwitchPreferenceCompat
-        android:widgetLayout="@layout/preferece_material_switch"
-        app:defaultValue="false"
+    <!-- YTindir: "Restrict filenames" and "Clean filenames" in one choice; the two switches stay as
+         they were stored (downloads read them) -->
+    <ListPreference
+        android:defaultValue="clean"
+        android:entries="@array/filename_cleanup"
+        android:entryValues="@array/filename_cleanup_values"
         app:icon="@drawable/if_file_rename"
-        app:key="restrict_filenames"
-        app:summary="@string/restrict_filenames_summary"
-        app:title="@string/restrict_filenames" />
-
-    <SwitchPreferenceCompat
-        android:widgetLayout="@layout/preferece_material_switch"
-        app:defaultValue="true"
-        app:icon="@drawable/if_file_rename"
-        app:key="clean_filenames"
-        app:summary="@string/clean_filenames_summary"
-        app:title="@string/clean_filenames" />
+        app:key="filename_cleanup"
+        app:title="@string/filename_cleanup" />
 
     <Preference
         app:icon="@drawable/ic_folder_delete"

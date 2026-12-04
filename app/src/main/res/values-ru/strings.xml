@@ -754,7 +754,7 @@
     <string name="quick_all_formats_summary">Загружает форматы ссылки с размерами файлов</string>
     <string name="format_group_original">%1$s • Оригинальная озвучка</string>
     <string name="format_group_dubbed">%1$s • Озвучка / дубляж (%2$d)</string>
-    <string name="youtube_quick_format_list">Быстрый список качества YouTube</string>
+    <string name="youtube_quick_format_list">Быстрое меню загрузки YouTube</string>
     <string name="youtube_quick_format_list_summary">Нажатие на качество в карточке загрузки открывает короткий список, как меню загрузки YouTube. Если выключено, открывается список всех форматов</string>
     <string name="quick_pick_opens_card">Выбор открывает карточку загрузки</string>
     <string name="quick_pick_opens_card_summary">Нажатие на качество или формат в быстром списке возвращает к карточке загрузки, чтобы изменить другие параметры. Если выключено, выбор отмечается, а кнопка «Скачать» в списке начинает загрузку</string>
@@ -825,4 +825,11 @@
     <string name="social_audio_aac">Совместимый AAC (из xHE-AAC)</string>
     <string name="social_audio_app">Качество приложения, совместимый AAC</string>
     <string name="social_audio_app_note">Нужен аккаунт Instagram в cookies; он может чаще выходить из системы</string>
+    <string name="filename_cleanup">Имена файлов</string>
+    <string name="filename_cleanup_summary">Для файловых менеджеров и Windows, которые не принимают некоторые символы</string>
+    <string name="filename_cleanup_off">Как есть</string>
+    <string name="filename_cleanup_clean">Чистые: без | / : , … и эмодзи (рекомендуется)</string>
+    <string name="filename_cleanup_ascii">Только латиница, без пробелов (ASCII)</string>
+    <string name="hint_instagram_login">Instagram не показал эту публикацию без входа. Войдите в Instagram в разделе Ещё → Cookies, включите cookies и попробуйте снова.</string>
+    <string name="hint_reddit_login">Reddit теперь показывает публикации только вошедшим пользователям. Войдите в Reddit в разделе Ещё → Cookies и включите cookies.</string>
 </resources>

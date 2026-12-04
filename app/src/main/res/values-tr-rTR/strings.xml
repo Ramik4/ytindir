@@ -45,7 +45,7 @@
     <string name="aria2_summary">Varsayılan indirici yerine aria2c kullan</string>
     <string name="processing">İşleme</string>
     <string name="embed_subs_summary">Videoya altyazıları ekle</string>
-    <string name="embed_thumb">Kapak resmini göm</string>
+    <string name="embed_thumb">Kapak resmini ekle</string>
     <string name="embed_thumb_summary">Küçük resmi kapak resmi olarak kullan</string>
     <string name="add_chapters">Videoya bölüm ekle</string>
     <string name="add_chapters_summary">YouTube / SponsorBlock segmentlerini video için bölümler olarak işaretle</string>
@@ -80,7 +80,7 @@
     <string name="author">Yazar</string>
     <string name="download">İndir</string>
     <string name="video_quality">Video kalitesi</string>
-    <string name="embed_subtitles">Altyazıları göm</string>
+    <string name="embed_subtitles">Altyazıları ekle</string>
     <string name="add_chapter">Bölümleri ekle</string>
     <string name="show_download_card">İndirme kartını göster</string>
     <string name="download_card_summary">İndirmeden önce öğenin ayarlarını değiştir. Kapatılırsa indirme hemen başlar</string>
@@ -299,8 +299,8 @@
     <string name="write_description_summary">Açıklamayı dosyaya kaydet</string>
     <string name="extra_command">Ekstra komut</string>
     <string name="use_cookies">Çerezleri kullan</string>
-    <string name="embed_metadata">Meta veriyi göm</string>
-    <string name="embed_metadata_summary">Meta verileri ayrıştır ve dosyaya göm</string>
+    <string name="embed_metadata">Meta verileri ekle</string>
+    <string name="embed_metadata_summary">Meta verileri ayrıştırıp dosyaya ekler</string>
     <string name="update_formats_background">Formatları arka planda güncelle</string>
     <string name="auto_update_ytdlp">yt-dlp\'yi otomatik güncelle</string>
     <string name="use_sponsorblock">SponsorBlock kullan</string>
@@ -423,7 +423,7 @@
     <string name="monthly">Aylık</string>
     <string name="cleanup_leftover_downloads">Artık indirmeleri temizle (iptal edilen, hatalı)</string>
     <string name="use_item_url_not_playlist">Oynatma listesi URL\'si yerine öğe URL\'sini kullan</string>
-    <string name="use_item_url_not_playlist_summary">Bu etkinleştirildiğinde oynatma listesi meta verileri gömülmeyecektir</string>
+    <string name="use_item_url_not_playlist_summary">Bu açıkken oynatma listesi meta verileri eklenmez</string>
     <string name="recode_video">Videoyu yeniden kodla</string>
     <string name="recode_video_summary">Video dosyasını belirtilen video formatına yeniden kodlar</string>
     <string name="continue_anyway">Yine de devam et</string>
@@ -471,7 +471,7 @@
     <string name="use_code_highlighter">Kod renklendirmesini kullan</string>
     <string name="reset_preferences_in_screen">Bu ekrandaki tüm tercihleri sıfırla</string>
     <string name="backup_path">Yedekleme yolu</string>
-    <string name="write_subs_when_embed_subs">Gömerken altyazıları da kaydet</string>
+    <string name="write_subs_when_embed_subs">Eklerken altyazıları da kaydet</string>
     <string name="generate_potokens">PO Token oluştur</string>
     <string name="regenerate">Yeniden oluştur</string>
     <string name="use_format_sorting">Format öncelik sıralamasını kullan</string>
@@ -483,14 +483,14 @@
     <string name="app_icon_change">Simge değişebilir ve uygulama kapanabilir</string>
     <string name="generate_potokens_warning">Bunu açmak için çerezleri kapatman gerekir</string>
     <string name="custom">Özel</string>
-    <string name="write_subs_when_embed_subs_summary">Altyazı dosyalarını indirmek için Altyazıları kaydet ve Otomatik altyazıları kaydet seçeneklerini kullanır, gömdükten sonra dosyaları siler</string>
+    <string name="write_subs_when_embed_subs_summary">Altyazı dosyalarını indirmek için Altyazıları kaydet ve Otomatik altyazıları kaydet seçeneklerini kullanır, ekledikten sonra dosyaları siler</string>
     <string name="cut_unsupported">Bu öğe için kesme işlemi mevcut değil</string>
     <string name="select_between_desc">Seçilecek öğe aralığını belirtin</string>
     <string name="potoken">PO Token</string>
     <string name="manual_po_token_generator">Manuel Web Po Token Oluşturucu</string>
     <string name="reverse">Tersine çevir</string>
-    <string name="no_keep_subs">Gömme işleminden sonra altyazı dosyalarını sil</string>
-    <string name="no_keep_subs_summary">Altyazıları göm ve Altyazıları kaydet birlikte kullanılırken, gömdükten sonra altyazı dosyalarını saklama</string>
+    <string name="no_keep_subs">Ekledikten sonra altyazı dosyalarını sil</string>
+    <string name="no_keep_subs_summary">Altyazıları ekle ve Altyazıları kaydet birlikte kullanılırken, ekledikten sonra altyazı dosyalarını saklama</string>
     <string name="video_compatible">Uyumlu video</string>
     <string name="video_compatible_summary">Tüm indirmeler H.264 video ve AAC sesli mp4 olur: sitede H.264 akışı varsa onu seçer (YouTube\'da 1080p\'ye kadar), olmayanı dönüştürür</string>
     <string name="preferred_format_size">Tercih edilen format boyutu</string>
@@ -732,7 +732,7 @@
     <string name="quick_all_formats_summary">Bağlantının formatlarını dosya boyutlarıyla getirir</string>
     <string name="format_group_original">%1$s • Orijinal ses</string>
     <string name="format_group_dubbed">%1$s • Seslendirme / dublaj (%2$d)</string>
-    <string name="youtube_quick_format_list">YouTube hızlı kalite listesi</string>
+    <string name="youtube_quick_format_list">YouTube hızlı indirme menüsü</string>
     <string name="youtube_quick_format_list_summary">İndirme kartında kaliteye dokununca YouTube\'un indirme menüsü gibi kısa bir liste açılır. Kapalıyken tüm formatlar listesi açılır</string>
     <string name="quick_pick_opens_card">Seçim indirme kartını açar</string>
     <string name="quick_pick_opens_card_summary">Hızlı listede bir kaliteye veya biçime dokununca daha fazlasını değiştirmek için indirme kartına dönülür. Kapalıyken seçim işaretlenir ve listedeki İndir düğmesi indirmeyi başlatır</string>
@@ -812,4 +812,9 @@
     <string name="social_audio_aac">Uyumlu AAC (xHE-AAC dönüştürülür)</string>
     <string name="social_audio_app">Uygulama kalitesi, uyumlu AAC</string>
     <string name="social_audio_app_note">Çerezlerde Instagram hesabı gerekir; hesap daha sık çıkış yapabilir</string>
+    <string name="filename_cleanup">Dosya adları</string>
+    <string name="filename_cleanup_summary">Bazı karakterleri kabul etmeyen dosya yöneticileri ve Windows için</string>
+    <string name="filename_cleanup_off">Olduğu gibi</string>
+    <string name="filename_cleanup_clean">Temiz: | / : , … ve emoji olmadan (önerilen)</string>
+    <string name="filename_cleanup_ascii">Yalnızca Latin harfleri, boşluksuz (ASCII)</string>
 </resources>
