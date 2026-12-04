@@ -799,4 +799,6 @@
     <string name="audio_from_video_smallest">En küçük video (144p/240p)</string>
     <string name="audio_from_video_360">360p\'ye kadar</string>
     <string name="audio_from_video_best">En iyi video (1080p\'ye kadar)</string>
+    <string name="quick_smallest_file">En küçük dosya</string>
+    <string name="quick_smallest_hint">Veri tasarrufu · en düşük kalite</string>
 </resources>

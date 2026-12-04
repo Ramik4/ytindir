@@ -193,6 +193,21 @@ class QuickFormatBottomSheetDialog : BottomSheetDialogFragment() {
             }
         }
 
+        // YTindir: the smallest file, for a limited data plan: the link's lowest quality video with its
+        // lowest bitrate audio (yt-dlp's "worst"), whatever qualities the list above shows
+        run {
+            val smallest = QuickFormats.smallestVideo(realFormats)
+            val height = smallest?.let { QuickFormats.heightOf(it) }
+            val size = QuickFormats.smallestVideoSize(realFormats)
+            val format = Format(format_id = QuickFormats.SMALLEST_VIDEO, container = videoContainer, format_note = "worst",
+                filesize = size ?: 0L, isFilesizeApprox = size != null)
+            addRow(list, getString(R.string.quick_smallest_file), height?.let { "${it}p" },
+                getString(R.string.quick_smallest_hint), size?.let { "≈" + FileUtil.convertFileSize(it) },
+                marked("v:smallest", item.type == DownloadType.video && item.format.format_id == QuickFormats.SMALLEST_VIDEO)) {
+                pick(QuickPick(DownloadType.video, format), "v:smallest")
+            }
+        }
+
         // audio only: the link's AAC as it is (M4A), or its best audio as a 192 kbps MP3
         addHeader(list, R.string.quick_audio_only)
         val isAudioSelected: (Format, String) -> Boolean = { f, container ->
@@ -220,6 +235,20 @@ class QuickFormatBottomSheetDialog : BottomSheetDialogFragment() {
             // with its estimated size, which the card shows as approximate
             val mp3Format = mp3.copy(filesize = mp3Size ?: 0L, isFilesizeApprox = mp3Size != null)
             pick(QuickPick(DownloadType.audio, mp3Format, audioContainer = mp3.container), "a:mp3")
+        }
+
+        // YTindir: the lowest bitrate audio as it is (no conversion), for a limited data plan
+        run {
+            val smallest = QuickFormats.smallestAudio(realFormats)
+            val format = Format(format_id = QuickFormats.SMALLEST_AUDIO, container = "", format_note = "worst",
+                filesize = smallest?.filesize ?: 0L, isFilesizeApprox = true)
+            val kbps = smallest?.let { QuickFormats.kbps(it) }
+            addRow(list, getString(R.string.quick_smallest_file), kbps?.let { "$it kbps" },
+                getString(R.string.quick_smallest_hint),
+                smallest?.filesize?.takeIf { it > 0 }?.let { "≈" + FileUtil.convertFileSize(it) },
+                marked("a:smallest", item.type == DownloadType.audio && item.format.format_id == QuickFormats.SMALLEST_AUDIO)) {
+                pick(QuickPick(DownloadType.audio, format), "a:smallest")
+            }
         }
 
         // thumbnail: YouTube's original JPG

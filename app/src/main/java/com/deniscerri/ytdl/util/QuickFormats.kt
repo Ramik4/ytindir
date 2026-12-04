@@ -257,6 +257,34 @@ object QuickFormats {
         return picked.copy(format = aac)
     }
 
+    // ---- the smallest file (data saver): yt-dlp's "worst" for video, "wa" for audio ----
+
+    const val SMALLEST_VIDEO = "worst"
+    const val SMALLEST_AUDIO = "wa"
+
+    /** a choice of the quick list's "Smallest file" row */
+    fun isSmallest(format: Format?) = format?.format_id == SMALLEST_VIDEO || format?.format_id == SMALLEST_AUDIO
+
+    private fun smallestOf(formats: List<Format>): Format? =
+        formats.minWithOrNull(compareBy<Format> { if (it.tbrValue() > 0) it.tbrValue() else Float.MAX_VALUE }
+            .thenBy { if (it.filesize > 0) it.filesize else Long.MAX_VALUE })
+
+    /** the link's video stream yt-dlp takes for "worst" (the lowest bitrate), null before the formats were read */
+    fun smallestVideo(formats: List<Format>): Format? =
+        smallestOf(formats.filter { it.isVideo() && !it.format_id.contains("ytdlnisgeneric") })
+
+    /** the link's lowest bitrate audio stream */
+    fun smallestAudio(formats: List<Format>): Format? = smallestOf(formats.filter { it.isAudio() })
+
+    /** "~" sizes of the smallest video with its audio (when the video has none in it) and of the smallest audio */
+    fun smallestVideoSize(formats: List<Format>): Long? {
+        val video = smallestVideo(formats)?.takeIf { it.filesize > 0 } ?: return null
+        val hasAudio = video.acodec.isNotBlank() && video.acodec != "none"
+        if (hasAudio) return video.filesize
+        val audio = smallestAudio(formats)?.filesize?.takeIf { it > 0 } ?: return null
+        return video.filesize + audio
+    }
+
     /** the quality a real video choice stands for (1080 for a 1920x1072 stream) */
     fun qualityHeight(format: Format): Int? = heightOf(format)?.let { qualityOf(it) ?: it }
 

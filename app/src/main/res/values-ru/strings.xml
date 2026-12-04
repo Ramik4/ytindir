@@ -812,4 +812,6 @@
     <string name="audio_from_video_smallest">Самое маленькое видео (144p/240p)</string>
     <string name="audio_from_video_360">До 360p</string>
     <string name="audio_from_video_best">Лучшее видео (до 1080p)</string>
+    <string name="quick_smallest_file">Самый маленький файл</string>
+    <string name="quick_smallest_hint">Экономия трафика · низшее качество</string>
 </resources>
