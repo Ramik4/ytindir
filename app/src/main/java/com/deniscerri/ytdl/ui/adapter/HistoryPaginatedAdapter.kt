@@ -154,12 +154,12 @@ class HistoryPaginatedAdapter(onItemClickListener: OnItemClickListener, activity
                 })
                 thumbnail.alpha = 0.7f
                 // YTindir: a fainter glass pad when the file is gone
-                btn.backgroundTintList = ColorStateList.valueOf(0x33000000)
+                btn.backgroundTintList = ColorStateList.valueOf(0x26FFFFFF)
                 btn.imageTintList = ColorStateList.valueOf(0x99FFFFFF.toInt())
             }else{
                 thumbnail.alpha = 1f
                 thumbnail.colorFilter = null
-                // YTindir: the soft dark glass pad (YTindir.CardPad), not a green one
+                // YTindir: the soft light glass pad (YTindir.CardPad), not a green one
                 btn.backgroundTintList = ContextCompat.getColorStateList(activity, R.color.ytindir_card_pad)
                 btn.imageTintList = ColorStateList.valueOf(android.graphics.Color.WHITE)
             }

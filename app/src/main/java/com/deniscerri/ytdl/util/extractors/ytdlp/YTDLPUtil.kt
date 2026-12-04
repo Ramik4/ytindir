@@ -758,6 +758,8 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         return formats
     }
 
+    private val shortLivedLinksRegex = Regex("""^(?:https?://)?(?:[\w-]+\.)*(?:bilibili\.com|bilibili\.tv|b23\.tv)/""", RegexOption.IGNORE_CASE)
+
     private val dzenOrOkRegex = Regex("""^(?:https?://)?(?:[\w-]+\.)*(?:dzen\.ru|zen\.yandex\.ru|ok\.ru|odnoklassniki\.ru)/""", RegexOption.IGNORE_CASE)
 
     // YTindir: Dzen and Ok.ru give each quality up to three times: a video and audio apart (DASH / webm,
@@ -1321,6 +1323,10 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         val socketTimeout = sharedPreferences.getString("socket_timeout", "")!!.ifBlank { DEFAULT_DOWNLOAD_SOCKET_TIMEOUT }
         request.addOption("--socket-timeout", socketTimeout)
 
+        // YTindir: Bilibili's video servers refuse a whole-file request (Akamai: 403, its own: HTTP 567) and
+        // only answer requests for a part of the file (Range), so its files are downloaded 10 MB at a time
+        if (shortLivedLinksRegex.containsMatchIn(downloadItem.url)) request.addOption("--http-chunk-size", "10M")
+
         if (sharedPreferences.getBoolean("restrict_filenames", true)) request.addOption("--restrict-filenames")
         if (sharedPreferences.getBoolean("force_ipv4", false)){
             request.addOption("-4")
@@ -1468,7 +1474,10 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                 val infoJsonURL = downloadItem.url
                 val infoJsonFile = getInfoJsonFile(infoJsonURL)
                 //ignore info file if its older than 5 hours. puny measure to prevent expired formats in some cases
-                if (infoJsonFile != null && System.currentTimeMillis() - infoJsonFile.lastModified() <= (1000 * 60 * 60 * 5)) {
+                // YTindir: Bilibili's stream links are signed for a short time, so its download always reads
+                // them again (not the links read when the card opened)
+                val reuseInfoJson = !shortLivedLinksRegex.containsMatchIn(infoJsonURL)
+                if (reuseInfoJson && infoJsonFile != null && System.currentTimeMillis() - infoJsonFile.lastModified() <= (1000 * 60 * 60 * 5)) {
                     request.addOption("--load-info-json", infoJsonFile.absolutePath)
                 }else {
                     ytDlRequest.addWriteInfoJson(infoJsonURL)

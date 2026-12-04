@@ -91,8 +91,9 @@ class DownloadQueueMainFragment : Fragment(){
         val fragments = mutableListOf(
             ActiveQueuedDownloadsFragment(),
             ScheduledDownloadsFragment(),
-            CancelledDownloadsFragment(),
+            // YTindir: the failed ones (what needs looking at) before the cancelled ones
             ErroredDownloadsFragment(),
+            CancelledDownloadsFragment(),
             SavedDownloadsFragment()
         )
 
@@ -107,10 +108,10 @@ class DownloadQueueMainFragment : Fragment(){
 
         TabLayoutMediator(tabLayout, viewPager2) { tab, position ->
             when (position) {
-                0 -> tab.text = getString(R.string.running)
+                0 -> tab.text = getString(R.string.downloading)
                 1 -> tab.text = getString(R.string.scheduled)
-                2 -> tab.text = getString(R.string.cancelled)
-                3 -> tab.text = getString(R.string.errored)
+                2 -> tab.text = getString(R.string.errored)
+                3 -> tab.text = getString(R.string.cancelled)
                 4 -> tab.text = getString(R.string.saved)
             }
         }.attach()
@@ -147,9 +148,9 @@ class DownloadQueueMainFragment : Fragment(){
         initMenu()
 
         if (arguments?.getString("tab") != null){
-            tabLayout.getTabAt(3)!!.select()
+            tabLayout.getTabAt(ERRORED_TAB)!!.select()
             viewPager2.postDelayed( {
-                viewPager2.setCurrentItem(3, false)
+                viewPager2.setCurrentItem(ERRORED_TAB, false)
                 val reconfigureID = arguments?.getLong("reconfigure")
                 reconfigureID?.apply {
                     notificationUtil.cancelErroredNotification(this.toInt())
@@ -191,14 +192,14 @@ class DownloadQueueMainFragment : Fragment(){
             }
             lifecycleScope.launch {
                 downloadViewModel.cancelledDownloadsCount.collectLatest {
-                    tabLayout.getTabAt(2)?.apply {
+                    tabLayout.getTabAt(3)?.apply {
                         createBadge(it)
                     }
                 }
             }
             lifecycleScope.launch {
                 downloadViewModel.erroredDownloadsCount.collectLatest {
-                    tabLayout.getTabAt(3)?.apply {
+                    tabLayout.getTabAt(ERRORED_TAB)?.apply {
                         removeBadge()
                         if (it > 0) createBadge(it)
                     }
@@ -248,5 +249,9 @@ class DownloadQueueMainFragment : Fragment(){
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt("selected_download_tab", selectedTabIndex)
+    }
+
+    companion object {
+        private const val ERRORED_TAB = 2
     }
 }
