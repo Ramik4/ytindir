@@ -37,14 +37,12 @@ How to fill it in:
 
 ## 2.20.0
 
-`BUILD` and `SIZE` are filled in from the release once it is built.
-
 ```
 [size=2][b][color="#00cc66"] YTindir[/color][/size][/b] v2.20.0 ✓
 
 [b]Тип:[/b] Новая версия
 [b]Версия:[/b] 2.20.0
-[b]Краткое описание:[/b] YTindir - загрузчик видео и аудио на базе yt-dlp (build BUILD)
+[b]Краткое описание:[/b] YTindir - загрузчик видео и аудио на базе yt-dlp (build 142)
 
 [spoiler=☑ Что нового »]
 
@@ -78,7 +76,7 @@ How to fill it in:
 ▷ [b][color="#00cc66"]YTindir[/color][/b] v2.20.0 ✓
 
 ▷ [b][color="#00cc66"]YTindir[/color][/b] v2.20.0 (universal) ✓
-[url="https://github.com/RAMiK4/ytindir/releases/latest/download/YTindir-x-universal.apk"][color="#808080"]YTindir-v2.20.0_universal.apk[/color][/url] (SIZE МБ)
+[url="https://github.com/RAMiK4/ytindir/releases/latest/download/YTindir-x-universal.apk"][color="#808080"]YTindir-v2.20.0_universal.apk[/color][/url] (197 МБ)
 ```
 
 ## Previous: 2.19.0
@@ -88,7 +86,7 @@ How to fill it in:
 
 [b]Тип:[/b] Новая версия
 [b]Версия:[/b] 2.19.0
-[b]Краткое описание:[/b] YTindir - загрузчик видео и аудио на базе yt-dlp (build BUILD)
+[b]Краткое описание:[/b] YTindir - загрузчик видео и аудио на базе yt-dlp (build 126)
 
 [spoiler=☑ Что нового »]
 
@@ -114,5 +112,5 @@ How to fill it in:
 ▷ [b][color="#00cc66"]YTindir[/color][/b] v2.19.0 ✓
 
 ▷ [b][color="#00cc66"]YTindir[/color][/b] v2.19.0 (universal) ✓
-[url="https://github.com/RAMiK4/ytindir/releases/latest/download/YTindir-x-universal.apk"][color="#808080"]YTindir-v2.19.0_universal.apk[/color][/url] (SIZE МБ)
+[url="https://github.com/RAMiK4/ytindir/releases/latest/download/YTindir-x-universal.apk"][color="#808080"]YTindir-v2.19.0_universal.apk[/color][/url] (197 МБ)
 ```
