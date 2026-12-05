@@ -129,6 +129,17 @@ class BackupSettingsFragment : BaseSettingsFragment() {
                 true
             }
 
+        // YTindir: every setting back to what a new install has, after a confirmation
+        findPreference<Preference>("reset_to_defaults")?.setOnPreferenceClickListener {
+            UiUtil.showGenericConfirmDialog(
+                requireContext(), getString(R.string.reset_to_defaults), getString(R.string.reset_to_defaults_confirm)
+            ) {
+                com.deniscerri.ytdl.App.resetToDefaults(requireContext())
+                ThemeUtil.recreateAllActivities()
+            }
+            true
+        }
+
         backupPath?.apply {
             summary = FileUtil.formatPath(FileUtil.getBackupPath(requireContext()))
             setOnPreferenceClickListener {

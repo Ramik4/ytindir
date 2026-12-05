@@ -258,7 +258,8 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
 
                 progressBar.isVisible = loadingItems && size > 0
                 if(resultViewModel.repository.itemCount.value > 1 || resultViewModel.repository.itemCount.value == -1){
-                    showDownloadAllFab = size > 1 && firstResult!!.playlistTitle.isNotEmpty() && !loadingItems
+                    // YTindir: not for the home recommendations, only for a searched or pasted list
+                    showDownloadAllFab = size > 1 && firstResult!!.playlistTitle.isNotEmpty() && !loadingItems && resultViewModel.resultsAreFromQueries
                     downloadAllFab!!.isVisible = showDownloadAllFab
                 }else if (resultViewModel.repository.itemCount.value == 1){
                     if (sharedPreferences!!.getBoolean("download_card", true)){
@@ -378,7 +379,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
                         shimmerCards!!.stopShimmer()
                         shimmerCards!!.visibility = GONE
 
-                        showDownloadAllFab = totalCount > 1 && firstResult?.playlistTitle.orEmpty().isNotEmpty()
+                        showDownloadAllFab = totalCount > 1 && firstResult?.playlistTitle.orEmpty().isNotEmpty() && resultViewModel.resultsAreFromQueries
                         downloadAllFab!!.isVisible = showDownloadAllFab
                     }
                 }
@@ -643,7 +644,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
             }.map {
                 SearchSuggestionItem(it, SearchSuggestionType.HISTORY)
             }
-            val suggestions = if (sharedPreferences!!.getBoolean("search_suggestions", false)){
+            val suggestions = if (sharedPreferences!!.getBoolean("search_suggestions", true)){
                 withContext(Dispatchers.IO){
                     resultViewModel.getSearchSuggestions(searchQuery)
                 }

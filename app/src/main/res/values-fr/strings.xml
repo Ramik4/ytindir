@@ -700,4 +700,11 @@
     <string name="name_presets">Modèles prêts à l\'emploi</string>
     <string name="name_example">Exemple : %1$s</string>
     <string name="name_sample_title">Titre de la vidéo</string>
+    <string name="audio_from_video_quality">Téléchargement audio des sites vidéo uniquement</string>
+    <string name="audio_from_video_quality_summary">Sur les sites sans piste audio séparée (comme Rutube), le son est extrait d\'une vidéo. Une petite vidéo signifie un téléchargement bien plus léger</string>
+    <string name="audio_from_video_smallest">De la plus petite vidéo (144p/240p)</string>
+    <string name="audio_from_video_360">D\'une vidéo 360p</string>
+    <string name="audio_from_video_best">De la meilleure vidéo (jusqu\'à 1080p)</string>
+    <string name="low_data_mode">Mode réseau faible</string>
+    <string name="low_data_mode_summary">Pour les connexions très lentes ou limitées : les liens sont lus avec moins de données (YouTube sans sa page web, petites miniatures), avec plus de temps et de tentatives</string>
 </resources>

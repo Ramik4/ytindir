@@ -47,12 +47,40 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/audio">
+        <ListPreference
+            android:defaultValue=""
+            android:entries="@array/audio_codec"
+            android:entryValues="@array/audio_codec_values"
+            android:icon="@drawable/ic_code"
+            app:useSimpleSummaryProvider="true"
+            app:key="audio_codec"
+            app:title="@string/preferred_audio_codec" />
+
+        <ListPreference
+            android:defaultValue=""
+            android:entries="@array/audio_containers"
+            android:entryValues="@array/audio_containers_values"
+            android:icon="@drawable/ic_code"
+            app:key="audio_format"
+            app:useSimpleSummaryProvider="true"
+            app:title="@string/audio_format" />
+
         <Preference
             android:icon="@drawable/baseline_high_quality_24"
             app:key="audio_bitrate"
             app:defaultValue=""
             android:summary="@string/defaultValue"
             app:title="@string/bitrate" />
+
+        <ListPreference
+            app:icon="@drawable/ic_language"
+            app:dialogTitle="@string/preferred_audio_language"
+            app:entries="@array/language_names"
+            app:entryValues="@array/language_codes"
+            android:defaultValue=""
+            app:key="audio_language"
+            app:useSimpleSummaryProvider="true"
+            app:title="@string/preferred_audio_language" />
 
         <SwitchPreferenceCompat
             android:widgetLayout="@layout/preferece_material_switch"
@@ -88,29 +116,20 @@
 
         <SwitchPreferenceCompat
             android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="true"
+            app:defaultValue="false"
             app:icon="@drawable/baseline_album_24"
             app:key="playlist_as_album"
             app:summary="@string/playlist_as_album_summary"
             app:title="@string/playlist_as_album" />
 
         <ListPreference
-            app:icon="@drawable/ic_language"
-            app:dialogTitle="@string/preferred_audio_language"
-            app:entries="@array/language_names"
-            app:entryValues="@array/language_codes"
-            app:key="audio_language"
-            app:useSimpleSummaryProvider="true"
-            app:title="@string/preferred_audio_language" />
-
-        <ListPreference
-            android:defaultValue=""
-            android:entries="@array/audio_codec"
-            android:entryValues="@array/audio_codec_values"
-            android:icon="@drawable/ic_code"
-            app:useSimpleSummaryProvider="true"
-            app:key="audio_codec"
-            app:title="@string/preferred_audio_codec" />
+            android:defaultValue="smallest"
+            android:entries="@array/audio_from_video_quality"
+            android:entryValues="@array/audio_from_video_quality_values"
+            android:icon="@drawable/ic_video"
+            app:key="audio_from_video_quality"
+            app:summary="@string/audio_from_video_quality_summary"
+            app:title="@string/audio_from_video_quality" />
 
         <SwitchPreferenceCompat
         app:isPreferenceVisible="false"
@@ -120,15 +139,6 @@
             app:key="prefer_container_over_codec_audio"
             android:summary="@string/prefer_container_over_codec_audio_summary"
             app:title="@string/prefer_container_over_codec_audio" />
-
-        <ListPreference
-            android:defaultValue=""
-            android:entries="@array/audio_containers"
-            android:entryValues="@array/audio_containers_values"
-            android:icon="@drawable/ic_code"
-            app:key="audio_format"
-            app:useSimpleSummaryProvider="true"
-            app:title="@string/audio_format" />
 
         <EditTextPreference
         app:isPreferenceVisible="false"
@@ -150,6 +160,138 @@
 
 
     <PreferenceCategory android:title="@string/video">
+        <ListPreference
+            android:defaultValue=""
+            android:entries="@array/video_codec"
+            android:entryValues="@array/video_codec_values"
+            android:icon="@drawable/ic_code"
+            app:useSimpleSummaryProvider="true"
+            app:key="video_codec"
+            app:title="@string/preferred_video_codec" />
+
+        <ListPreference
+            android:defaultValue=""
+            android:entries="@array/video_containers"
+            android:entryValues="@array/video_containers_values"
+            android:icon="@drawable/ic_code"
+            app:key="video_format"
+            app:useSimpleSummaryProvider="true"
+            app:title="@string/video_format" />
+
+        <ListPreference
+            android:defaultValue="best"
+            android:entries="@array/video_formats"
+            android:entryValues="@array/video_formats_values"
+            android:icon="@drawable/ic_video"
+            app:key="video_quality"
+            app:useSimpleSummaryProvider="true"
+            app:title="@string/video_quality" />
+
+        <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preferece_material_switch"
+            app:defaultValue="false"
+            app:icon="@drawable/ic_image"
+            app:key="video_embed_thumbnail"
+            app:summary="@string/embed_thumb_summary"
+            app:title="@string/embed_thumb" />
+
+        <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preferece_material_switch"
+            app:defaultValue="false"
+            app:icon="@drawable/ic_image"
+            app:key="write_thumbnail"
+            app:summary="@string/save_thumb_summary"
+            app:title="@string/save_thumb" />
+
+        <ListPreference
+            android:defaultValue="jpg"
+            android:entries="@array/thumbnail_containers"
+            android:entryValues="@array/thumbnail_containers_values"
+            android:icon="@drawable/ic_image"
+            app:key="thumbnail_format"
+            app:useSimpleSummaryProvider="true"
+            app:title="@string/thumbnail_format" />
+
+        <!-- YTindir: subtitles, simply: on, YouTube's auto-translation, the languages and how they are saved -->
+        <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preferece_material_switch"
+            app:defaultValue="false"
+            app:icon="@drawable/ic_subtitles"
+            app:key="download_subtitles"
+            app:summary="@string/subs_download_summary"
+            app:title="@string/subs_download" />
+
+        <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preferece_material_switch"
+            app:defaultValue="true"
+            app:dependency="download_subtitles"
+            app:icon="@drawable/ic_language"
+            app:key="subtitles_auto_translate"
+            app:summary="@string/subs_auto_translate_summary"
+            app:title="@string/subs_auto_translate" />
+
+        <Preference
+            app:dependency="download_subtitles"
+            app:icon="@drawable/baseline_subject_24"
+            app:key="subtitle_langs"
+            app:title="@string/subtitle_languages" />
+
+        <ListPreference
+            app:defaultValue="embed"
+            app:dependency="download_subtitles"
+            app:entries="@array/subtitle_save_as"
+            app:entryValues="@array/subtitle_save_as_values"
+            app:icon="@drawable/ic_subtitles_alternative"
+            app:key="subtitle_save_as"
+            app:title="@string/subs_save_as"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preferece_material_switch"
+            app:defaultValue="false"
+            app:icon="@drawable/ic_chapters"
+            app:key="add_chapters"
+            app:summary="@string/add_chapters_summary"
+            app:title="@string/add_chapters" />
+
+        <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preferece_material_switch"
+            app:defaultValue="false"
+            app:icon="@drawable/baseline_video_metadata"
+            app:key="recode_video"
+            android:summary="@string/recode_video_summary"
+            app:title="@string/recode_video" />
+
+        <ListPreference
+            android:defaultValue="off"
+            android:entries="@array/h264_conversion"
+            android:entryValues="@array/h264_conversion_values"
+            app:icon="@drawable/baseline_video_metadata"
+            app:key="h264_conversion"
+            app:title="@string/h264_conversion" />
+
+        <ListPreference
+            android:defaultValue="app"
+            android:entries="@array/social_audio"
+            android:entryValues="@array/social_audio_values"
+            app:icon="@drawable/ic_music"
+            app:key="social_audio"
+            app:title="@string/social_audio" />
+
+        <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preferece_material_switch"
+            app:defaultValue="false"
+            app:icon="@drawable/baseline_delete"
+            app:key="remove_audio"
+            app:title="@string/remove_audio" />
+
+        <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preferece_material_switch"
+            app:defaultValue="false"
+            app:icon="@drawable/ic_plus"
+            app:key="also_download_audio"
+            app:title="@string/also_download_audio" />
+
         <SwitchPreferenceCompat
         app:isPreferenceVisible="false"
             android:widgetLayout="@layout/preferece_material_switch"
@@ -194,7 +336,6 @@
             app:defaultValue=".*-orig"
             app:title="@string/subtitle_languages" />
 
-
         <ListPreference
         app:isPreferenceVisible="false"
             android:defaultValue=""
@@ -204,145 +345,6 @@
             app:key="sub_format"
             app:useSimpleSummaryProvider="true"
             app:title="@string/subtitle_format" />
-
-        <!-- YTindir: subtitles, simply: on, YouTube's auto-translation, the languages and how they are saved -->
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="false"
-            app:icon="@drawable/ic_subtitles"
-            app:key="download_subtitles"
-            app:summary="@string/subs_download_summary"
-            app:title="@string/subs_download" />
-
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="true"
-            app:dependency="download_subtitles"
-            app:icon="@drawable/ic_language"
-            app:key="subtitles_auto_translate"
-            app:summary="@string/subs_auto_translate_summary"
-            app:title="@string/subs_auto_translate" />
-
-        <Preference
-            app:dependency="download_subtitles"
-            app:icon="@drawable/baseline_subject_24"
-            app:key="subtitle_langs"
-            app:title="@string/subtitle_languages" />
-
-        <ListPreference
-            app:defaultValue="embed"
-            app:dependency="download_subtitles"
-            app:entries="@array/subtitle_save_as"
-            app:entryValues="@array/subtitle_save_as_values"
-            app:icon="@drawable/ic_subtitles_alternative"
-            app:key="subtitle_save_as"
-            app:title="@string/subs_save_as"
-            app:useSimpleSummaryProvider="true" />
-
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="false"
-            app:icon="@drawable/ic_image"
-            app:key="write_thumbnail"
-            app:summary="@string/save_thumb_summary"
-            app:title="@string/save_thumb" />
-
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="false"
-            app:icon="@drawable/ic_image"
-            app:key="video_embed_thumbnail"
-            app:summary="@string/embed_thumb_summary"
-            app:title="@string/embed_thumb" />
-
-        <ListPreference
-            android:defaultValue="jpg"
-            android:entries="@array/thumbnail_containers"
-            android:entryValues="@array/thumbnail_containers_values"
-            android:icon="@drawable/ic_image"
-            app:key="thumbnail_format"
-            app:useSimpleSummaryProvider="true"
-            app:title="@string/thumbnail_format" />
-
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="true"
-            app:icon="@drawable/ic_chapters"
-            app:key="add_chapters"
-            app:summary="@string/add_chapters_summary"
-            app:title="@string/add_chapters" />
-
-
-
-        <ListPreference
-            android:defaultValue=""
-            android:entries="@array/video_containers"
-            android:entryValues="@array/video_containers_values"
-            android:icon="@drawable/ic_code"
-            app:key="video_format"
-            app:useSimpleSummaryProvider="true"
-            app:title="@string/video_format" />
-
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="false"
-            app:icon="@drawable/baseline_video_metadata"
-            app:key="recode_video"
-            android:summary="@string/recode_video_summary"
-            app:title="@string/recode_video" />
-
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="false"
-            app:icon="@drawable/baseline_video_metadata"
-            app:key="compatible_video"
-            android:summary="@string/video_compatible_summary"
-            app:title="@string/video_compatible" />
-
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="true"
-            app:icon="@drawable/ic_music"
-            app:key="convert_xhe_aac"
-            android:summary="@string/convert_xhe_aac_summary"
-            app:title="@string/convert_xhe_aac" />
-
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="false"
-            app:icon="@drawable/baseline_video_metadata"
-            app:key="social_h264"
-            android:summary="@string/social_h264_summary"
-            app:title="@string/social_h264" />
-
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="true"
-            app:icon="@drawable/ic_music"
-            app:key="instagram_app_api"
-            android:summary="@string/instagram_app_api_summary"
-            app:title="@string/instagram_app_api" />
-
-
-        <ListPreference
-            android:defaultValue=""
-            android:entries="@array/video_codec"
-            android:entryValues="@array/video_codec_values"
-            android:icon="@drawable/ic_code"
-            app:useSimpleSummaryProvider="true"
-            app:key="video_codec"
-            app:title="@string/preferred_video_codec" />
-
-
-
-        <ListPreference
-            android:defaultValue="best"
-            android:entries="@array/video_formats"
-            android:entryValues="@array/video_formats_values"
-            android:icon="@drawable/ic_video"
-            app:key="video_quality"
-            app:useSimpleSummaryProvider="true"
-            app:title="@string/video_quality" />
 
         <EditTextPreference
         app:isPreferenceVisible="false"
@@ -361,20 +363,6 @@
             app:key="internal_plugin_ffmpeg_preset"
             android:summary="@string/internal_plugin_ffmpeg_preset_summary"
             app:title="@string/internal_plugin_ffmpeg_preset" />
-
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="false"
-            app:icon="@drawable/baseline_delete"
-            app:key="remove_audio"
-            app:title="@string/remove_audio" />
-
-        <SwitchPreferenceCompat
-            android:widgetLayout="@layout/preferece_material_switch"
-            app:defaultValue="false"
-            app:icon="@drawable/ic_plus"
-            app:key="also_download_audio"
-            app:title="@string/also_download_audio" />
 
     </PreferenceCategory>
 

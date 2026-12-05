@@ -170,6 +170,58 @@ object ProcessingSettingsModule : SettingModule {
                     true
                 }
             }
+            // YTindir: "Compatible video" and "Convert social videos to H.264" in one choice; the two
+            // switches stay as they were stored (downloads and the card read them)
+            "h264_conversion" -> {
+                val list = pref as ListPreference
+                // the chosen option, and under it what the setting is for
+                fun summaryOf(choice: String): String {
+                    val entry = list.entries[list.findIndexOfValue(choice).coerceAtLeast(0)].toString()
+                    return "$entry\n${context.getString(R.string.h264_conversion_summary)}"
+                }
+                list.value = when {
+                    prefs.getBoolean("compatible_video", false) -> "all"
+                    prefs.getBoolean("social_h264", false) -> "social"
+                    else -> "off"
+                }
+                list.summary = summaryOf(list.value)
+                pref.setOnPreferenceChangeListener { _, newValue ->
+                    val choice = newValue as String
+                    val wasAll = prefs.getBoolean("compatible_video", false)
+                    prefs.edit(commit = true) {
+                        putBoolean("social_h264", choice == "social")
+                        putBoolean("compatible_video", choice == "all")
+                    }
+                    // the codec and container settings follow "all", as the old switch did
+                    if ((choice == "all") != wasAll) compatibleVideoClicked(context, host, prefs, choice == "all")
+                    list.summary = summaryOf(choice)
+                    true
+                }
+            }
+            // YTindir: "Compatible audio (AAC)" and "Instagram app quality" in one choice
+            "social_audio" -> {
+                val list = pref as ListPreference
+                fun summaryOf(choice: String): String {
+                    val entry = list.entries[list.findIndexOfValue(choice).coerceAtLeast(0)].toString()
+                    return if (choice == "app") "$entry\n${context.getString(R.string.social_audio_app_note)}" else entry
+                }
+                val current = when {
+                    !prefs.getBoolean("convert_xhe_aac", true) -> "site"
+                    prefs.getBoolean("instagram_app_api", true) -> "app"
+                    else -> "aac"
+                }
+                list.value = current
+                list.summary = summaryOf(current)
+                list.setOnPreferenceChangeListener { _, newValue ->
+                    val choice = newValue as String
+                    prefs.edit(commit = true) {
+                        putBoolean("convert_xhe_aac", choice != "site")
+                        putBoolean("instagram_app_api", choice == "app")
+                    }
+                    list.summary = summaryOf(choice)
+                    true
+                }
+            }
             "compatible_video" -> {
                 pref.setOnPreferenceChangeListener { _, newValue ->
                     compatibleVideoClicked(context, host, prefs, newValue as Boolean)

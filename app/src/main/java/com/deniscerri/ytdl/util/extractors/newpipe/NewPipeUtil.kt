@@ -35,7 +35,10 @@ import kotlin.coroutines.cancellation.CancellationException
 
 class NewPipeUtil(context: Context) {
     private var sharedPreferences: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-    private val countryCode = sharedPreferences.getString("locale", "")!!.ifEmpty { "US" }
+    // YTindir: with no country set, the phone's own (trending lists are per country)
+    private val countryCode = sharedPreferences.getString("locale", "")!!.ifEmpty {
+        java.util.Locale.getDefault().country.uppercase().takeIf { it.length == 2 } ?: "US"
+    }
     private val language = LocaleUtil.currentLocale().language
     private val useAppLanguageForMetadata = sharedPreferences.getBoolean("use_app_language_for_metadata", false)
 
@@ -272,29 +275,48 @@ class NewPipeUtil(context: Context) {
     }
 
 
+    /**
+     * YTindir: YouTube's trending videos without cookies. YouTube removed its Trending page and the
+     * music and film charts NewPipe reads now come back empty, so when trending music has nothing the
+     * trending podcast episodes and gaming videos are mixed instead (both still answer without an account)
+     */
     fun getTrending(): ArrayList<ResultItem> {
+        val music = getKiosk("trending_music")
+        if (music.isNotEmpty()) return music
+        val lists = listOf(getKiosk("trending_podcasts_episodes"), getKiosk("trending_gaming"))
+        val items = arrayListOf<ResultItem>()
+        val seen = hashSetOf<String>()
+        val longest = lists.maxOf { it.size }
+        for (i in 0 until longest) {
+            for (list in lists) {
+                val item = list.getOrNull(i) ?: continue
+                if (seen.add(item.url)) items.add(item)
+            }
+        }
+        return items
+    }
+
+    private fun getKiosk(id: String): ArrayList<ResultItem> {
         try {
             val items = arrayListOf<ResultItem>()
             val kioskList = NewPipe.getService(ServiceList.YouTube.serviceId).kioskList
             kioskList.forceContentCountry(ContentCountry(countryCode))
 
-            val extractor = kioskList.getExtractorById("trending_music", null)
+            val extractor = kioskList.getExtractorById(id, null)
             extractor.fetchPage()
 
             val info = KioskInfo.getInfo(extractor)
-            if (info.relatedItems.isEmpty()) return arrayListOf()
-
-            for (i in 0 until info.relatedItems.size) {
-                val element = info.relatedItems[i]
+            for (element in info.relatedItems) {
                 if (element is StreamInfoItem) {
+                    // live streams and items without a length are left out
                     if (element.duration <= 0) continue
                     val v = createVideoFromStreamInfoItem(element, element.url) ?: continue
                     items.add(v)
                 }
             }
-
             return items
-        }catch (err: Exception) {
+        } catch (err: Exception) {
+            Log.e("NewPipeUtil", "kiosk $id: $err")
             return arrayListOf()
         }
     }

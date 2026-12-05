@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.deniscerri.ytdl.R
+import com.deniscerri.ytdl.ui.more.settings.DefaultPreferenceActions
 import com.deniscerri.ytdl.database.viewmodel.ResultViewModel
 import com.deniscerri.ytdl.databinding.NavOptionsItemBinding
 import com.deniscerri.ytdl.ui.adapter.IconsSheetAdapter
@@ -78,16 +79,16 @@ object GeneralSettingsModule : SettingModule {
                         val checked = if (!LocaleUtil.isOverridden()) 0
                             else locales.indexOfFirst { it.first.toLanguageTag() == current } + 1
 
-                        MaterialAlertDialogBuilder(context)
-                            .setTitle(context.getString(R.string.language))
-                            .setSingleChoiceItems(names, checked) { dialog, which ->
-                                LocaleUtil.setAppLocale(if (which == 0) null else locales[which - 1].first)
-                                summary = LocaleUtil.displayName(LocaleUtil.currentLocale(), supported)
-                                dialog.dismiss()
-                                host.refreshUI()
-                            }
-                            .setNegativeButton(context.getString(R.string.cancel), null)
-                            .show()
+                        DefaultPreferenceActions.showChoices(
+                            context, context.getString(R.string.language), names.map { it as CharSequence }.toTypedArray(),
+                            BooleanArray(names.size) { it == checked }, multiple = false
+                        ) { picked ->
+                            val which = picked.indexOf(true)
+                            if (which < 0) return@showChoices
+                            LocaleUtil.setAppLocale(if (which == 0) null else locales[which - 1].first)
+                            summary = LocaleUtil.displayName(LocaleUtil.currentLocale(), supported)
+                            host.refreshUI()
+                        }
                         true
                     }
                 }

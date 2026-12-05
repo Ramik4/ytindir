@@ -1255,14 +1255,10 @@ object UiUtil {
         val entries = context.getStringArray(R.array.audio_bitrate)
         val entryValues = context.getStringArray(R.array.audio_bitrate_values)
         val prefIndex = entryValues.indexOf(currentValue)
-        MaterialAlertDialogBuilder(context)
-            .setTitle(context.getString(R.string.bitrate))
-            .setSingleChoiceItems(entries, prefIndex) { dialog, index ->
-                ok(entryValues[index])
-                dialog.dismiss()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        com.deniscerri.ytdl.ui.more.settings.DefaultPreferenceActions.showChoices(
+            context, context.getString(R.string.bitrate), entries.map { it as CharSequence }.toTypedArray(),
+            BooleanArray(entries.size) { it == prefIndex }, multiple = false
+        ) { checked -> checked.indexOf(true).takeIf { it >= 0 }?.let { ok(entryValues[it]) } }
     }
 
 

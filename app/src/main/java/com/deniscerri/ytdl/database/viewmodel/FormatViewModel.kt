@@ -238,10 +238,15 @@ class FormatViewModel(private val application: Application) : AndroidViewModel(a
                     addSection(application.getString(R.string.video), finalFormats.filter(isVideoFormat), true) {
                         QuickFormats.qualityHeight(it) == 1080
                     }
-                    addSection(application.getString(R.string.audio), finalFormats.filterNot(isVideoFormat), true)
+                    // dubbed audio: only M4A (each language came twice, as Opus and as M4A)
+                    addSection(application.getString(R.string.audio), finalFormats.filterNot(isVideoFormat), true) {
+                        QuickFormats.isAacAudio(it)
+                    }
                 }else{
                     val title = application.getString(if (items.first().type == DownloadType.audio) R.string.audio else R.string.video)
-                    addSection(title, finalFormats, false) { !isVideoFormat(it) || QuickFormats.qualityHeight(it) == 1080 }
+                    addSection(title, finalFormats, false) {
+                        if (isVideoFormat(it)) QuickFormats.qualityHeight(it) == 1080 else QuickFormats.isAacAudio(it)
+                    }
                 }
 
                 results
