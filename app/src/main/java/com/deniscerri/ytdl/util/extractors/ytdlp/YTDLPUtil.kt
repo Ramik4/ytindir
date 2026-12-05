@@ -73,7 +73,15 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         addOption("--quiet")
         addOption("--ignore-errors")
         addOption("--no-warnings")
-        addOption("-R", "1")
+        // YTindir: the weak network mode tries a stalled request again 5 times, waiting longer each time
+        // (1, 2, 4... up to 10 s), instead of once
+        val lowData = isLowDataMode()
+        addOption("-R", if (lowData) "5" else "1")
+        if (lowData) {
+            addOption("--extractor-retries", "5")
+            addOption("--retry-sleep", "http:exp=1:10")
+            addOption("--retry-sleep", "extractor:exp=1:10")
+        }
 
         val compatOptions = mutableListOf("manifest-filesize-approx")
         if (url?.isYoutubeURL() == true) {
@@ -83,7 +91,9 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
 
         // YTindir: 15 seconds (was 5): on a slow network a request that stalled for 5 seconds was dropped and
         // started again from nothing, so reading a link took longer or failed (yt-dlp's own default is 20)
+        // (the weak network mode waits at least 30 seconds for a request that sends nothing)
         val socketTimeout = sharedPreferences.getString("socket_timeout", "15")!!.ifEmpty { "15" }
+            .let { if (lowData) maxOf(it.toIntOrNull() ?: 15, 30).toString() else it }
         addOption("--socket-timeout", socketTimeout)
 
         if (sharedPreferences.getBoolean("force_ipv4", false)){
@@ -322,6 +332,15 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                 retryInstagramWithoutCookies(query, { getFromYTDL(query, singleItem, resultsGenerated) }, { it.isNotEmpty() })
                     ?.let { return it }
             }
+            // YTindir: weak network mode: YouTube did not answer without its watch page, read the link the usual way
+            if (finalResults.isEmpty() && skipYoutubeWebpage && isLowDataMode() && (query.isYoutubeURL() || !query.contains("http"))) {
+                skipYoutubeWebpage = false
+                try {
+                    return getFromYTDL(query, singleItem, resultsGenerated)
+                } finally {
+                    skipYoutubeWebpage = true
+                }
+            }
             // YTindir: TikTok sometimes answers yt-dlp with "HTTP Error 403"; tikwm.com still knows
             // the post, and its original is what gets downloaded anyway
             val fallback = if (finalResults.isEmpty() && SocialMediaUtil.siteOf(query) == SocialMediaUtil.Site.TIKTOK) {
@@ -435,6 +454,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                 }
                 addSourceFormats(site, formats)
             }
+            trimVideoSiteFormats(url, formats)
 
             val chaptersInJSON = if (jsonObject.has("chapters") && jsonObject.get("chapters") is JSONArray) jsonObject.getJSONArray("chapters") else null
             val listType: Type = object : TypeToken<List<ChapterItem>>() {}.type
@@ -733,8 +753,25 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         }
 
         SocialMediaUtil.siteOf(url)?.let { addSourceFormats(it, formats) }
+        trimVideoSiteFormats(url, formats)
 
         return formats
+    }
+
+    private val shortLivedLinksRegex = Regex("""^(?:https?://)?(?:[\w-]+\.)*(?:bilibili\.com|bilibili\.tv|b23\.tv)/""", RegexOption.IGNORE_CASE)
+
+    private val dzenOrOkRegex = Regex("""^(?:https?://)?(?:[\w-]+\.)*(?:dzen\.ru|zen\.yandex\.ru|ok\.ru|odnoklassniki\.ru)/""", RegexOption.IGNORE_CASE)
+
+    // YTindir: Dzen and Ok.ru give each quality up to three times: a video and audio apart (DASH / webm,
+    // with their bitrate, so a size), a video with its sound over HLS, and plain mp4 files with no
+    // resolution, bitrate or size. When the separate videos and audio are there, only they stay in the list
+    private fun trimVideoSiteFormats(url: String, formats: MutableList<Format>) {
+        if (!dzenOrOkRegex.containsMatchIn(url)) return
+        val hasCodec = { c: String? -> !c.isNullOrBlank() && c != "none" && c != "unknown" }
+        val separateVideos = formats.filter { hasCodec(it.vcodec) && !hasCodec(it.acodec) && it.height != null && !it.format_id.startsWith("hls") }
+        val audios = formats.filter { !hasCodec(it.vcodec) && hasCodec(it.acodec) }
+        if (separateVideos.isEmpty() || audios.isEmpty()) return
+        formats.retainAll { it in separateVideos || it in audios }
     }
 
     // YTindir: TikTok's own formats are recompressed; the original upload comes from tikwm.com
@@ -746,6 +783,24 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
             val isHttp = { f: Format -> f.format_id.startsWith("http-") }
             if (formats.any { it.format_id.startsWith("hls-") && it.vcodec.isNotBlank() && it.vcodec != "none" }) {
                 formats.removeAll(isHttp)
+            }
+            return
+        }
+        // YTindir: VK gives each quality up to four times: an mp4 file (url…, and again as cache…, no size),
+        // a video with a fixed ~130 kbps audio in it over HLS (hls-…), and video and audio apart over HLS
+        // (hls_fmp4-…, the right size) and DASH (dash_…, its size about twice the real one). Videos: the
+        // separate HLS ones, else DASH; audio: DASH, else the HLS audio. Nothing goes when a link has none of
+        // these, so a change on VK's side still leaves a list
+        if (site == SocialMediaUtil.Site.VK) {
+            val isVideo = { f: Format -> f.vcodec.isNotBlank() && f.vcodec != "none" }
+            val isAudioOnly = { f: Format -> !isVideo(f) && f.acodec.isNotBlank() && f.acodec != "none" }
+            val separate = { f: Format -> f.format_id.startsWith("hls_fmp4") || f.format_id.startsWith("dash") }
+            val videos = formats.filter { isVideo(it) && separate(it) && (it.acodec.isBlank() || it.acodec == "none") }
+            val keepVideos = videos.filter { it.format_id.startsWith("hls_fmp4") }.ifEmpty { videos }
+            val audios = formats.filter { isAudioOnly(it) && separate(it) }
+            val keepAudios = audios.filter { it.format_id.startsWith("dash") }.ifEmpty { audios }
+            if (keepVideos.isNotEmpty() && keepAudios.isNotEmpty()) {
+                formats.retainAll { it in keepVideos || it in keepAudios }
             }
             return
         }
@@ -1013,8 +1068,20 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
     }
 
 
+    /** YTindir: the "weak network" setting: less data and more patience while a link is read */
+    private fun isLowDataMode() = sharedPreferences.getBoolean("low_data_mode", false)
+
+    // YTindir: off for one more try when a link failed with the watch page skipped
+    private var skipYoutubeWebpage = true
+
     private fun YTDLRequest.setYoutubeExtractorArgs(url: String?) {
         val extractorArgs = mutableListOf<String>()
+        // YTindir: weak network mode: YouTube's watch page (about 1 MB) and its "next" data (likes, chapter
+        // markers; chapters in the description still count) are not downloaded, the video is read from the
+        // player's answers alone. Not with cookies: a logged-in account needs the page's settings
+        if (isLowDataMode() && skipYoutubeWebpage && !sharedPreferences.getBoolean("use_cookies", false)) {
+            extractorArgs.add("player_skip=webpage,initial_data")
+        }
         val playerClients = mutableSetOf<String>()
         val poTokens = mutableListOf<String>()
 
@@ -1256,7 +1323,11 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         val socketTimeout = sharedPreferences.getString("socket_timeout", "")!!.ifBlank { DEFAULT_DOWNLOAD_SOCKET_TIMEOUT }
         request.addOption("--socket-timeout", socketTimeout)
 
-        if (sharedPreferences.getBoolean("restrict_filenames", true)) request.addOption("--restrict-filenames")
+        // YTindir: Bilibili's video servers refuse a whole-file request (Akamai: 403, its own: HTTP 567) and
+        // only answer requests for a part of the file (Range), so its files are downloaded 10 MB at a time
+        if (shortLivedLinksRegex.containsMatchIn(downloadItem.url)) request.addOption("--http-chunk-size", "10M")
+
+        if (sharedPreferences.getBoolean("restrict_filenames", false)) request.addOption("--restrict-filenames")
         if (sharedPreferences.getBoolean("force_ipv4", false)){
             request.addOption("-4")
         }
@@ -1306,7 +1377,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                 request.addOption("--no-part")
             }
 
-            if (sharedPreferences.getBoolean("trim_filenames", true)) {
+            if (sharedPreferences.getBoolean("trim_filenames", false)) {
                 request.addOption("--trim-filenames",  254 - downDir.absolutePath.length)
             }
 
@@ -1403,7 +1474,10 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                 val infoJsonURL = downloadItem.url
                 val infoJsonFile = getInfoJsonFile(infoJsonURL)
                 //ignore info file if its older than 5 hours. puny measure to prevent expired formats in some cases
-                if (infoJsonFile != null && System.currentTimeMillis() - infoJsonFile.lastModified() <= (1000 * 60 * 60 * 5)) {
+                // YTindir: Bilibili's stream links are signed for a short time, so its download always reads
+                // them again (not the links read when the card opened)
+                val reuseInfoJson = !shortLivedLinksRegex.containsMatchIn(infoJsonURL)
+                if (reuseInfoJson && infoJsonFile != null && System.currentTimeMillis() - infoJsonFile.lastModified() <= (1000 * 60 * 60 * 5)) {
                     request.addOption("--load-info-json", infoJsonFile.absolutePath)
                 }else {
                     ytDlRequest.addWriteInfoJson(infoJsonURL)
@@ -1435,6 +1509,10 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
 
                 var abrSort = ""
 
+                // YTindir: sites with no audio-only stream (Rutube, VK, Dzen...) only offer videos with sound.
+                // Plain "b" would fetch the full HD/FHD video just to take its audio, so take it from the video size the user chose
+                val baFallback = "ba/${FormatUtil.audioFromVideoSelector(sharedPreferences.getString("audio_from_video_quality", FormatUtil.AUDIO_FROM_VIDEO_SMALLEST))}"
+
                 var audioQualityId : String = downloadItem.format.format_id
                 // YTindir: the quick card's Opus / M4A / MP3: the best audio, as that codec where it can be
                 if (QuickFormats.isQuickAudio(downloadItem.format)) {
@@ -1443,26 +1521,26 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                 }
                 if (audioQualityId.isBlank() || listOf("0", context.getString(R.string.best_quality), "ba", "best", "", context.getString(
                         R.string.worst_quality), "wa", "worst").contains(audioQualityId)){
-                    audioQualityId = "ba/b"
+                    audioQualityId = baFallback
                 }else if(audioQualityId.contains("kbps_ytdlnisgeneric")){
                     abrSort = audioQualityId.split("kbps")[0]
-                    audioQualityId = ""
+                    audioQualityId = baFallback
                 }else{
-                    audioQualityId += "/ba/b"
+                    audioQualityId += "/$baFallback"
                 }
 
-                if ((audioQualityId.isBlank() || audioQualityId == "ba/b") && formatImportance.contains("prefer_drc")) {
-                    audioQualityId = "ba[format_id$=-drc]/${audioQualityId.ifEmpty { "ba/b" }}"
+                if ((audioQualityId.isBlank() || audioQualityId == baFallback) && formatImportance.contains("prefer_drc")) {
+                    audioQualityId = "ba[format_id$=-drc]/${audioQualityId.ifEmpty { baFallback }}"
                 }
 
-                if ((audioQualityId.isBlank() || audioQualityId == "ba/b") && preferredLanguage.isNotBlank()) {
-                    audioQualityId = "ba[language^=$preferredLanguage]/${audioQualityId.ifEmpty { "ba/b" }}"
+                if ((audioQualityId.isBlank() || audioQualityId == baFallback) && preferredLanguage.isNotBlank()) {
+                    audioQualityId = "ba[language^=$preferredLanguage]/${audioQualityId.ifEmpty { baFallback }}"
                 }
 
                 if (audioQualityId.isNotBlank()) {
                     if (audioQualityId.matches(".*-[0-9]+.*".toRegex())) {
                         audioQualityId = if(!downloadItem.format.lang.isNullOrBlank() && downloadItem.format.lang != "None"){
-                            "ba[format_id~='^(${audioQualityId.split("-")[0]})'][language^=${downloadItem.format.lang}]/ba/b"
+                            "ba[format_id~='^(${audioQualityId.split("-")[0]})'][language^=${downloadItem.format.lang}]/$baFallback"
                         }else{
                             "$audioQualityId/${audioQualityId.split("-")[0]}"
                         }
@@ -1546,7 +1624,7 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                         metadataCommands.addOption("--embed-metadata")
 
                         val emptyAuthor = downloadItem.author.isEmpty()
-                        val usePlaylistMetadata = sharedPreferences.getBoolean("playlist_as_album", true)
+                        val usePlaylistMetadata = sharedPreferences.getBoolean("playlist_as_album", false)
 
                         if (emptyAuthor) {
                             if (usePlaylistMetadata) {
@@ -1963,8 +2041,10 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                         // Instagram: H.264 / 8-bit VP9 first (its app API also has AV1 and HDR VP9)
                         SocialMediaUtil.Site.INSTAGRAM ->
                             formatString = "bv*${SocialMediaUtil.PLAIN_VIDEO_FILTER}+ba/$formatString"
+                        // the separate HLS video first (as the list shows it), with the best audio (DASH first)
                         SocialMediaUtil.Site.VK ->
-                            formatString = "bv*[format_id!^=url][format_id!^=cache]+ba/b[format_id!^=url][format_id!^=cache]/$formatString"
+                            formatString = "bv*[format_id^=hls_fmp4]+ba[format_id^=dash]/bv*[format_id^=hls_fmp4]+ba/" +
+                                "bv*[format_id!^=url][format_id!^=cache]+ba/b[format_id!^=url][format_id!^=cache]/$formatString"
                         else -> {}
                     }
                 }

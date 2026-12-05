@@ -811,7 +811,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
 
     override fun onButtonClick(itemID: Long, isPresent: Boolean) {
         if (isPresent){
-            val quickAction = sharedPreferences.getString("history_quick_action", "share")
+            val quickAction = sharedPreferences.getString("history_quick_action", "open")
             lifecycleScope.launch {
                 val item = withContext(Dispatchers.IO){
                     historyViewModel.getByID(itemID)

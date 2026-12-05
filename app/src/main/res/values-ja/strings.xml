@@ -618,4 +618,11 @@
     <string name="name_presets">テンプレート</string>
     <string name="name_example">例: %1$s</string>
     <string name="name_sample_title">動画タイトル</string>
+    <string name="audio_from_video_quality">動画のみのサイトからの音声ダウンロード</string>
+    <string name="audio_from_video_quality_summary">音声が別にないサイト（Rutube など）では動画から音声を取り出します。小さい動画ならダウンロード量が大幅に減ります</string>
+    <string name="audio_from_video_smallest">最小の動画から (144p/240p)</string>
+    <string name="audio_from_video_360">360pの動画から</string>
+    <string name="audio_from_video_best">最高の動画から (1080pまで)</string>
+    <string name="low_data_mode">弱いネットワークモード</string>
+    <string name="low_data_mode_summary">非常に遅い・制限のある回線向け：リンクを少ないデータで読み込み（YouTube はウェブページなし、小さいサムネイル）、待ち時間と再試行を増やします</string>
 </resources>

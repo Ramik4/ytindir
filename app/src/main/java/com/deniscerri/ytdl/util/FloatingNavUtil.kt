@@ -72,10 +72,14 @@ object FloatingNavUtil {
     fun isMinimal(context: android.content.Context) =
         androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean(MINIMAL_PREF, false)
 
+    /** The bar's corners, and those of the pad behind the chosen item: 30% of their height round */
+    const val CORNER_FRACTION = 0.30f
+
     /**
-     * The floating nav's two looks, both a compact glass pill only as wide as its items need:
-     * - labelled: icons with their names under them, a faint capsule behind the chosen one
-     * - minimal: icons only, a lower bar, the chosen one in a coloured capsule
+     * The floating nav's two looks, both a glass bar with 30% round corners, only as wide as its
+     * items need, the chosen item on a soft colourless frost with the same corners:
+     * - labelled: icons with their names close under them, the frost behind both
+     * - minimal: icons only, a thinner bar, the frost filling the middle of the item's place
      */
     fun applyStyle(nav: BottomNavigationView) {
         val context = nav.context
@@ -83,32 +87,53 @@ object FloatingNavUtil {
         NavbarUtil.init(context)
         val count = NavbarUtil.getNavBarItems(context).count { it.isVisible }.coerceAtLeast(1)
         (nav.layoutParams as? androidx.constraintlayout.widget.ConstraintLayout.LayoutParams)?.let { lp ->
-            lp.height = dp(context, if (minimal) 56 else 60)
-            lp.matchConstraintMaxWidth = dp(context, (if (minimal) 72 else 88) * count + 16)
+            lp.height = dp(context, if (minimal) 52 else 58)
+            lp.matchConstraintMaxWidth = dp(context, (if (minimal) 72 else 84) * count + 16)
             nav.layoutParams = lp
         }
         nav.setPadding(dp(context, 8), 0, dp(context, 8), 0)
+        // Android 11 and older (no glass): the plain background gets the same corners
+        (nav.background as? android.graphics.drawable.GradientDrawable)?.let { bg ->
+            bg.mutate()
+            bg.cornerRadius = dp(context, if (minimal) 52 else 58) * CORNER_FRACTION
+        }
+        val onSurface = MaterialColors.getColor(nav, com.google.android.material.R.attr.colorOnSurface)
+        // a light frost on the glass, not a coloured capsule
+        val frost = ColorUtils.setAlphaComponent(onSurface, 0x24)
         if (minimal) {
+            nav.isItemActiveIndicatorEnabled = true
+            nav.itemBackground = null
             nav.labelVisibilityMode = com.google.android.material.navigation.NavigationBarView.LABEL_VISIBILITY_UNLABELED
             nav.itemIconSize = dp(context, 24)
             // without a label the icon sits in the middle only without a top padding
             nav.setItemPaddingTop(0)
             nav.setItemPaddingBottom(0)
-            nav.itemActiveIndicatorWidth = dp(context, 60)
-            nav.itemActiveIndicatorHeight = dp(context, 40)
-            val container = MaterialColors.getColor(nav, com.google.android.material.R.attr.colorPrimaryContainer)
-            val onContainer = MaterialColors.getColor(nav, com.google.android.material.R.attr.colorOnPrimaryContainer)
-            val onSurface = MaterialColors.getColor(nav, com.google.android.material.R.attr.colorOnSurface)
-            nav.itemActiveIndicatorColor = ColorStateList.valueOf(ColorUtils.setAlphaComponent(container, 0xE6))
+            nav.itemActiveIndicatorWidth = dp(context, 64)
+            nav.itemActiveIndicatorHeight = dp(context, 38)
+            nav.itemActiveIndicatorShapeAppearance = com.google.android.material.shape.ShapeAppearanceModel.builder()
+                .setAllCornerSizes(dp(context, 38) * CORNER_FRACTION)
+                .build()
+            nav.itemActiveIndicatorColor = ColorStateList.valueOf(frost)
             nav.itemIconTintList = ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                intArrayOf(onContainer, ColorUtils.setAlphaComponent(onSurface, 0x9E)))
+                intArrayOf(onSurface, ColorUtils.setAlphaComponent(onSurface, 0x99)))
         } else {
             nav.itemIconSize = dp(context, 22)
-            nav.setItemPaddingTop(dp(context, 7))
-            nav.setItemPaddingBottom(dp(context, 7))
-            nav.itemActiveIndicatorWidth = dp(context, 52)
-            nav.itemActiveIndicatorHeight = dp(context, 28)
+            // icon and name close together in the middle of the bar
+            nav.setItemPaddingTop(dp(context, 9))
+            nav.setItemPaddingBottom(dp(context, 9))
+            // the frost behind the icon and its name together (Material's indicator only covers the icon)
+            nav.isItemActiveIndicatorEnabled = false
+            val padHeight = dp(context, 58 - 2 * 5)
+            val pad = android.graphics.drawable.GradientDrawable().apply {
+                setColor(frost)
+                cornerRadius = padHeight * CORNER_FRACTION
+            }
+            nav.itemBackground = android.graphics.drawable.StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_checked),
+                    android.graphics.drawable.InsetDrawable(pad, dp(context, 3), dp(context, 5), dp(context, 3), dp(context, 5)))
+                addState(intArrayOf(), android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+            }
         }
     }
 

@@ -4,11 +4,9 @@
         <item>mp3</item>
         <item>m4a</item>
         <item>aac</item>
-        <item>alac</item>
         <item>flac</item>
         <item>opus</item>
         <item>wav</item>
-        <item>vorbis</item>
     </string-array>
 
     <string-array name="audio_containers_values">
@@ -16,11 +14,9 @@
         <item>mp3</item>
         <item>m4a</item>
         <item>aac</item>
-        <item>alac</item>
         <item>flac</item>
         <item>opus</item>
         <item>wav</item>
-        <item>vorbis</item>
     </string-array>
 
     <string-array name="video_containers">
@@ -47,13 +43,13 @@
 
     <string-array name="video_formats">
         <item>@string/best_quality</item>
-        <item>~2160p</item>
-        <item>~1440p</item>
-        <item>~1080p</item>
-        <item>~720p</item>
-        <item>~480p</item>
-        <item>~360p</item>
-        <item>~240p</item>
+        <item>2160p (4K)</item>
+        <item>1440p (2K)</item>
+        <item>1080p (Full HD)</item>
+        <item>720p (HD)</item>
+        <item>480p (SD)</item>
+        <item>360p</item>
+        <item>240p</item>
         <item>@string/worst_quality</item>
     </string-array>
 
@@ -831,6 +827,54 @@
         <item></item>
         <item>m4a|mp4a|aac</item>
         <item>opus</item>
+    </string-array>
+
+    <string-array name="h264_conversion">
+        <item>@string/h264_conversion_off</item>
+        <item>@string/h264_conversion_social</item>
+        <item>@string/h264_conversion_all</item>
+    </string-array>
+
+    <string-array name="h264_conversion_values">
+        <item>off</item>
+        <item>social</item>
+        <item>all</item>
+    </string-array>
+
+    <string-array name="filename_cleanup">
+        <item>@string/filename_cleanup_off</item>
+        <item>@string/filename_cleanup_clean</item>
+        <item>@string/filename_cleanup_ascii</item>
+    </string-array>
+
+    <string-array name="filename_cleanup_values">
+        <item>off</item>
+        <item>clean</item>
+        <item>ascii</item>
+    </string-array>
+
+    <string-array name="social_audio">
+        <item>@string/social_audio_site</item>
+        <item>@string/social_audio_aac</item>
+        <item>@string/social_audio_app</item>
+    </string-array>
+
+    <string-array name="social_audio_values">
+        <item>site</item>
+        <item>aac</item>
+        <item>app</item>
+    </string-array>
+
+    <string-array name="audio_from_video_quality">
+        <item>@string/audio_from_video_smallest</item>
+        <item>@string/audio_from_video_360</item>
+        <item>@string/audio_from_video_best</item>
+    </string-array>
+
+    <string-array name="audio_from_video_quality_values">
+        <item>smallest</item>
+        <item>360</item>
+        <item>best</item>
     </string-array>
 
     <string-array name="audio_codec_values_ytdlp">

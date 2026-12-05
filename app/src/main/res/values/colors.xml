@@ -480,4 +480,10 @@
     <color name="ytindr_dark_surfaceContainerHighest">#202020</color>
     <color name="ytindr_dark_surfaceDim">#0F0F0F</color>
     <color name="ytindr_dark_surfaceBright">#2E2E2E</color>
+    <!-- YTindir: a download card with no thumbnail: dark (its texts are white) but apart from the list's background -->
+    <color name="ytindir_no_thumbnail">#FF2E352F</color>
+    <!-- YTindir: the lines above and below a choice list that scrolls -->
+    <color name="ytindir_dialog_divider">#FFE0E0E0</color>
+    <!-- YTindir: the download card's type button: light glass over the thumbnail -->
+    <color name="ytindir_card_pad">#66FFFFFF</color>
 </resources>

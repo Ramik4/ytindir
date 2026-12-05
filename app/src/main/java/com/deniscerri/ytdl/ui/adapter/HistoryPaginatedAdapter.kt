@@ -1,6 +1,7 @@
 package com.deniscerri.ytdl.ui.adapter
 
 import android.annotation.SuppressLint
+import android.content.res.ColorStateList
 import android.app.Activity
 import android.content.SharedPreferences
 import android.graphics.ColorMatrix
@@ -53,7 +54,7 @@ class HistoryPaginatedAdapter(onItemClickListener: OnItemClickListener, activity
         this.onItemClickListener = onItemClickListener
         this.activity = activity
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)
-        useDownloadCardDesign = sharedPreferences.getBoolean("history_use_download_card_design", true)
+        useDownloadCardDesign = sharedPreferences.getBoolean("history_use_download_card_design", false)
     }
 
     class ViewHolder(itemView: View, onItemClickListener: OnItemClickListener?) : RecyclerView.ViewHolder(itemView) {
@@ -116,7 +117,8 @@ class HistoryPaginatedAdapter(onItemClickListener: OnItemClickListener, activity
 
             // THUMBNAIL ----------------------------------
             val hideThumb = sharedPreferences.getStringSet("hide_thumbnails", emptySet())!!.contains("downloads")
-            uiHandler.post { thumbnail.loadThumbnail(hideThumb, item.thumb) }
+            // YTindir: without a thumbnail (none, hidden or an expired link), a card of its own color, not the list's black
+            uiHandler.post { thumbnail.loadThumbnail(hideThumb, item.thumb, R.color.ytindir_no_thumbnail) }
 
             // TITLE  ----------------------------------
             val itemTitle = card.findViewById<TextView>(R.id.downloads_title)
@@ -151,11 +153,15 @@ class HistoryPaginatedAdapter(onItemClickListener: OnItemClickListener, activity
                     }
                 })
                 thumbnail.alpha = 0.7f
-                btn.backgroundTintList = MaterialColors.getColorStateList(activity, R.attr.colorSurface, ContextCompat.getColorStateList(activity, android.R.color.transparent)!!)
+                // YTindir: a fainter glass pad when the file is gone
+                btn.backgroundTintList = ColorStateList.valueOf(0x26FFFFFF)
+                btn.imageTintList = ColorStateList.valueOf(0x99FFFFFF.toInt())
             }else{
                 thumbnail.alpha = 1f
                 thumbnail.colorFilter = null
-                btn.backgroundTintList = MaterialColors.getColorStateList(activity, R.attr.colorPrimaryContainer, ContextCompat.getColorStateList(activity, android.R.color.transparent)!!)
+                // YTindir: the soft light glass pad (YTindir.CardPad), not a green one
+                btn.backgroundTintList = ContextCompat.getColorStateList(activity, R.color.ytindir_card_pad)
+                btn.imageTintList = ColorStateList.valueOf(android.graphics.Color.WHITE)
             }
 
             if (item.type == DownloadType.audio) {

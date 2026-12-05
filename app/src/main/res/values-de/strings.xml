@@ -613,4 +613,11 @@
     <string name="name_presets">Fertige Vorlagen</string>
     <string name="name_example">Beispiel: %1$s</string>
     <string name="name_sample_title">Videotitel</string>
+    <string name="audio_from_video_quality">Audio-Downloads von reinen Video-Seiten</string>
+    <string name="audio_from_video_quality_summary">Auf Seiten ohne separate Tonspur (wie Rutube) wird der Ton aus einem Video genommen. Ein kleines Video heißt viel weniger Download</string>
+    <string name="audio_from_video_smallest">Aus dem kleinsten Video (144p/240p)</string>
+    <string name="audio_from_video_360">Aus einem 360p-Video</string>
+    <string name="audio_from_video_best">Aus dem besten Video (bis 1080p)</string>
+    <string name="low_data_mode">Modus für schwaches Netz</string>
+    <string name="low_data_mode_summary">Für sehr langsame oder begrenzte Verbindungen: Links werden mit weniger Daten gelesen (YouTube ohne Webseite, kleine Vorschaubilder), mit mehr Zeit und mehr Versuchen</string>
 </resources>

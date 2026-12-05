@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.Context
+import androidx.preference.PreferenceManager
 import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.graphics.Bitmap
@@ -391,22 +392,46 @@ object Extensions {
         }.joinToString("\n")
     }
 
-    fun ImageView.loadThumbnail(hideThumb: Boolean, imageURL: String){
+    // YTindir: a YouTube thumbnail's link (i.ytimg.com/vi/<id>/maxresdefault.jpg, vi_webp/...webp...)
+    private val YOUTUBE_THUMB = Regex("^https?://i\\d?\\.ytimg\\.com/vi(?:_webp)?/([\\w-]{11})/[^/?#]+")
+
+    /**
+     * YTindir: in the weak network mode a YouTube thumbnail is loaded in its small size (mqdefault,
+     * 320x180, about 10-20 KB instead of up to 300 KB), so the picture doesn't take the bandwidth
+     * the link's data needs
+     */
+    fun lowDataThumbnail(context: Context, imageURL: String): String {
+        if (!PreferenceManager.getDefaultSharedPreferences(context).getBoolean("low_data_mode", false)) return imageURL
+        val id = YOUTUBE_THUMB.find(imageURL)?.groupValues?.get(1) ?: return imageURL
+        return "https://i.ytimg.com/vi/$id/mqdefault.jpg"
+    }
+
+    /** [placeholder]: a color shown when there is no thumbnail or it fails to load (an expired link) */
+    fun ImageView.loadThumbnail(hideThumb: Boolean, originalURL: String, placeholder: Int? = null){
+        val imageURL = lowDataThumbnail(context, originalURL)
         if(!hideThumb){
             if (imageURL.isNotEmpty()) {
                 Picasso.get()
                     .load(imageURL)
                     .resize(1280, 0)
                     .onlyScaleDown()
+                    .apply { if (placeholder != null) error(placeholder) }
                     .into(this)
 
+            } else if (placeholder != null) {
+                Picasso.get().cancelRequest(this)
+                setImageResource(placeholder)
             } else {
                 Picasso.get().load(R.color.black).into(this)
             }
+        } else if (placeholder != null) {
+            Picasso.get().cancelRequest(this)
+            setImageDrawable(null)
         }
     }
 
-    fun ImageView.loadBlurryThumbnail(context: Context, hideThumb: Boolean, imageURL: String) {
+    fun ImageView.loadBlurryThumbnail(context: Context, hideThumb: Boolean, originalURL: String) {
+        val imageURL = lowDataThumbnail(context, originalURL)
         if(!hideThumb){
             if (imageURL.isNotEmpty()) {
                 Picasso.get()

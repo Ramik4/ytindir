@@ -703,4 +703,11 @@
     <string name="name_presets">기본 템플릿</string>
     <string name="name_example">예: %1$s</string>
     <string name="name_sample_title">동영상 제목</string>
+    <string name="audio_from_video_quality">동영상 전용 사이트의 오디오 다운로드</string>
+    <string name="audio_from_video_quality_summary">별도 오디오가 없는 사이트(Rutube 등)에서는 동영상에서 오디오를 추출합니다. 작은 동영상일수록 다운로드 용량이 훨씬 줄어듭니다</string>
+    <string name="audio_from_video_smallest">가장 작은 동영상에서 (144p/240p)</string>
+    <string name="audio_from_video_360">360p 동영상에서</string>
+    <string name="audio_from_video_best">최고 화질 동영상에서 (1080p까지)</string>
+    <string name="low_data_mode">약한 네트워크 모드</string>
+    <string name="low_data_mode_summary">매우 느리거나 제한된 연결용: 적은 데이터로 링크를 읽고(YouTube 웹페이지 생략, 작은 썸네일) 더 오래 기다리고 더 많이 재시도합니다</string>
 </resources>

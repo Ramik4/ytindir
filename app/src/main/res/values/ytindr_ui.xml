@@ -11,6 +11,7 @@
     <color name="ytindr_nav_edge_top">#E6FFFFFF</color>
     <color name="ytindr_nav_edge_bottom">#1F000000</color>
     <item name="ytindr_nav_padded" type="id"/>
+    <item name="ytindr_sheet_painted" type="id"/>
     <!-- YTindir: the bottom nav's chosen item: a faint neutral capsule, no green -->
     <color name="ytindr_nav_indicator">#0F000000</color>
     <style name="YTindir.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
@@ -52,9 +53,14 @@
     <style name="YTindir.NavLabel" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:textSize">11sp</item>
         <item name="android:maxLines">1</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="fontFamily">@font/oswald_light</item>
+        <item name="android:fontFamily">@font/oswald_light</item>
     </style>
+    <!-- the chosen item only a step heavier (Oswald Regular), not bold -->
     <style name="YTindir.NavLabel.Active">
-        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">@font/oswald_regular</item>
+        <item name="android:fontFamily">@font/oswald_regular</item>
     </style>
     <style name="YTindir.Shape.Field" parent="">
         <item name="cornerFamily">rounded</item>
@@ -77,6 +83,18 @@
         <item name="android:colorBackground">?attr/colorSurfaceContainerHigh</item>
         <item name="materialAlertDialogTitleTextStyle">@style/YTindir.DialogTitle</item>
         <item name="shapeAppearanceOverlay">@style/YTindir.Shape.Dialog</item>
+        <item name="alertDialogStyle">@style/YTindir.AlertDialog</item>
+        <!-- portrait: the dialog window takes the whole width, its card keeps 16dp from the edges -->
+        <item name="android:windowMinWidthMinor">@dimen/ytindir_dialog_min_width_minor</item>
+    </style>
+    <!-- YTindir: dialogs use more of the screen's width (16dp from the edges, not 24dp) and their
+         choices have less space around the radio button / check box, so long choices don't wrap
+         into narrow columns -->
+    <style name="YTindir.AlertDialog" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundInsetStart">16dp</item>
+        <item name="backgroundInsetEnd">16dp</item>
+        <item name="singleChoiceItemLayout">@layout/ytindir_dialog_singlechoice</item>
+        <item name="multiChoiceItemLayout">@layout/ytindir_dialog_multichoice</item>
     </style>
     <style name="YTindir.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
         <item name="android:textStyle">bold</item>
@@ -85,5 +103,21 @@
     <style name="YTindir.Shape.Dialog" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">28dp</item>
+    </style>
+    <!-- YTindir: the type button on a download card: a soft, colourless light glass pad over the
+         thumbnail (not a green one), a little smaller, corners 30% round -->
+    <style name="YTindir.CardPad" parent="Widget.Material3.FloatingActionButton.Secondary">
+        <item name="backgroundTint">@color/ytindir_card_pad</item>
+        <item name="tint">@android:color/white</item>
+        <item name="fabCustomSize">42dp</item>
+        <item name="maxImageSize">22dp</item>
+        <item name="borderWidth">0dp</item>
+        <item name="elevation">0dp</item>
+        <item name="rippleColor">#33FFFFFF</item>
+        <item name="shapeAppearanceOverlay">@style/YTindir.Shape.Soft</item>
+    </style>
+    <style name="YTindir.Shape.Soft" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">30%</item>
     </style>
 </resources>

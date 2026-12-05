@@ -7,6 +7,7 @@ import android.os.Environment
 import android.provider.Settings
 import androidx.core.content.edit
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceManager
@@ -200,6 +201,30 @@ object FolderSettingsModule: SettingModule {
                         host.refreshUI()
                         true
                     }
+                }
+            }
+            // YTindir: "Restrict filenames" (ASCII only) and "Clean filenames" in one choice
+            "filename_cleanup" -> {
+                val list = pref as ListPreference
+                fun summaryOf(choice: String): String {
+                    val entry = list.entries[list.findIndexOfValue(choice).coerceAtLeast(0)].toString()
+                    return "$entry\n${context.getString(R.string.filename_cleanup_summary)}"
+                }
+                val current = when {
+                    preferences.getBoolean("restrict_filenames", false) -> "ascii"
+                    preferences.getBoolean("clean_filenames", true) -> "clean"
+                    else -> "off"
+                }
+                list.value = current
+                list.summary = summaryOf(current)
+                list.setOnPreferenceChangeListener { _, newValue ->
+                    val choice = newValue as String
+                    preferences.edit(commit = true) {
+                        putBoolean("restrict_filenames", choice == "ascii")
+                        putBoolean("clean_filenames", choice != "off")
+                    }
+                    list.summary = summaryOf(choice)
+                    true
                 }
             }
             "trim_filenames" -> {
