@@ -12,7 +12,7 @@
 
 <p align="center"><b>English</b> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.es.md">Español</a></p>
 
-YTindir downloads audio, video and images from YouTube, Instagram, TikTok, Facebook, VK, X, Reddit, Pinterest and more than 1000 other websites. It is built on yt-dlp and YTDLnis, with a simpler interface, a refreshed look and a setup that keeps itself working when websites change.
+YTindir downloads audio, video and images from YouTube, Instagram, TikTok, Facebook, VK, X, Bilibili, Reddit, Pinterest and more than 1000 other websites. It is built on yt-dlp and YTDLnis, with a simpler interface, a refreshed look and a setup that keeps itself working when websites change.
 
 ## 🎬 Download quality
 
